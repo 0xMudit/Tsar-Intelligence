@@ -5,6 +5,10 @@ const invoke =
     ipcRenderer.invoke(channel, ...args);
 contextBridge.exposeInMainWorld("tsar", {
   load: invoke("load"),
+  beginFolder: invoke("folder:begin"),
+  nextFile: invoke("folder:step"),
+  disconnect: invoke("folder:remove"),
+  cancelFolder: invoke("folder:cancel"),
   add: invoke("add"),
   remove: invoke("remove"),
   setting: invoke("setting"),

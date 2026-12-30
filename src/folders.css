@@ -1,0 +1,50 @@
+.folder-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.folder-row:last-of-type {
+  border-bottom: none;
+}
+.folder-row > svg,
+.folder-picker svg {
+  color: var(--highlight);
+}
+.preview-paths {
+  font: 12px/1.8 var(--font-mono);
+  background: var(--muted);
+  padding: 12px;
+  border-radius: 12px;
+  max-height: 24vh;
+  overflow: auto;
+}
+.folder-picker {
+  width: 100%;
+  justify-content: flex-start;
+  padding: 18px 13px;
+  height: auto;
+  white-space: normal;
+}
+.folder-picker span {
+  display: block;
+  text-align: left;
+}
+.source-path {
+  font-size: 11px;
+  color: var(--muted-foreground);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 22vw;
+}
+.folder-warning {
+  display: block;
+  padding: 8px 20px;
+  font-size: 13px;
+  color: var(--gold);
+  background: var(--muted);
+}

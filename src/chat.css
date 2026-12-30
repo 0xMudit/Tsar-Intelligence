@@ -241,3 +241,9 @@
     min-height: 35px;
   }
 }
+.metrics {
+  font: 11px var(--font-mono);
+  color: var(--muted-foreground);
+  margin-top: 7px;
+  font-variant-numeric: tabular-nums;
+}

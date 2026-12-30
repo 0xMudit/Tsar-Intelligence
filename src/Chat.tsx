@@ -19,6 +19,7 @@ import { contextFor, replyPlan, type Turn } from "./lib/chat";
 import { sizeLabel, type Source } from "./lib/data";
 import "./chat.css";
 type Props = {
+  revision: string;
   files: Source[];
   open: (f: Source, at?: string) => void;
   sample: boolean;
@@ -32,7 +33,7 @@ const labels = {
   pending: "Thinking on this device…",
   error: "Tsar",
 };
-export function Ask({ files, open, sample, visible }: Props) {
+export function TsarChat({ revision, files, open, sample, visible }: Props) {
   const [input, set] = useState(""),
     [turns, update] = useState<Turn[]>([]);
   const box = useRef<HTMLTextAreaElement>(null),
@@ -49,12 +50,21 @@ export function Ask({ files, open, sample, visible }: Props) {
     const timer = setInterval(refresh, 2500);
     return () => clearInterval(timer);
   }, [visible]);
-  useEffect(
-    () => () => {
+  const active = useRef(false);
+  const previous = useRef(revision);
+  const [refreshed, markRefreshed] = useState(false);
+  useEffect(() => {
+    if (previous.current !== revision) {
+      previous.current = revision;
+      markRefreshed(turns.length > 0);
+      update([]);
+    }
+    return () => {
       generation.current++;
-    },
-    [],
-  );
+      if (active.current) void window.tsar.stop();
+      active.current = false;
+    };
+  }, [revision]);
   useEffect(() => {
     const el = area.current;
     if (el && visible) el.scrollTop = el.scrollHeight;
@@ -64,14 +74,35 @@ export function Ask({ files, open, sample, visible }: Props) {
     if (!question || pending) return;
     set("");
     box.current?.focus();
+    markRefreshed(false);
+    const started = performance.now();
     const turn = replyPlan(files, question, turns);
+    if (turn.kind !== "pending")
+      turn.stats = {
+        tokens: 0,
+        speed: null,
+        elapsed: performance.now() - started,
+      };
     const past = turns.slice(-39);
     update([...past, turn]);
     if (turn.kind !== "pending") return;
     const token = ++generation.current;
-    const finish = (answer: string, kind: Turn["kind"]) => {
+    const finish = (
+      answer: string,
+      kind: Turn["kind"],
+      tokens: number | null = null,
+      speed: number | null = null,
+    ) => {
       if (generation.current === token)
-        update([...past, { ...turn, answer, kind }]);
+        update([
+          ...past,
+          {
+            ...turn,
+            answer,
+            kind,
+            stats: { tokens, speed, elapsed: performance.now() - started },
+          },
+        ]);
     };
     try {
       const status = await window.tsar.model("status");
@@ -84,16 +115,20 @@ export function Ask({ files, open, sample, visible }: Props) {
         return;
       }
       const { evidence, recent } = contextFor(turn, turns);
+      active.current = true;
       const text = await window.tsar.ask(question, evidence, recent);
-      finish(text, "model");
+      finish(text.text, "model", text.tokens, text.speed);
     } catch {
       finish(
         "I couldn’t finish that reply. Check the model in Settings and try again.",
         "error",
       );
+    } finally {
+      if (generation.current === token) active.current = false;
     }
   }
   function stop() {
+    active.current = false;
     generation.current++;
     void window.tsar.stop();
     update((t) => [
@@ -144,7 +179,11 @@ export function Ask({ files, open, sample, visible }: Props) {
               <Sparkles size={25} />
             </div>
             <h2>What would you like to know?</h2>
-            <p>Ask about your files or start a conversation with Tsar.</p>
+            <p>
+              {refreshed
+                ? "Your files changed. I cleared the previous chat to keep answers current."
+                : "Ask about your files or start a conversation with Tsar."}
+            </p>
             <div className="suggest">
               {suggestions.map(({ icon: Icon, q }) => (
                 <Button key={q} variant="outline" onClick={() => send(q)}>
@@ -173,6 +212,27 @@ export function Ask({ files, open, sample, visible }: Props) {
                     <p key={j}>{line}</p>
                   ))}
                 </div>
+                {turn.stats && (
+                  <p
+                    className="metrics"
+                    title="Generated tokens · generation rate · total time including loading and reading the prompt"
+                  >
+                    {turn.stats.tokens === null
+                      ? "Token count unavailable"
+                      : turn.stats.tokens === 0
+                        ? "0 model tokens"
+                        : turn.stats.tokens + " output tokens"}
+                    {turn.stats.speed !== null &&
+                      " · " + turn.stats.speed.toFixed(1) + " tok/s"}
+                    {" · " +
+                      (turn.stats.elapsed < 1
+                        ? "<1 ms"
+                        : turn.stats.elapsed < 1000
+                          ? Math.round(turn.stats.elapsed) + " ms"
+                          : (turn.stats.elapsed / 1000).toFixed(2) + " s") +
+                      " total"}
+                  </p>
+                )}
                 {turn.links.length > 0 && (
                   <div className="citations">
                     {turn.links.map(({ f, r }, j) => (
@@ -185,7 +245,7 @@ export function Ask({ files, open, sample, visible }: Props) {
                         <FileIcon file={f} />
                         <span className="truncate">
                           {turn.kind === "model" ? "[" + (j + 1) + "] " : ""}
-                          {f.name}
+                          {f.locations?.[0]?.path ?? f.name}
                         </span>
                         <span>{r?.at ?? sizeLabel(f.size)}</span>
                         <ChevronRight />

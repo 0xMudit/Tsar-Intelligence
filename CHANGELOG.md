@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-beta.1 · Local preview
+
+- Connect folders recursively and refresh changes in the background. Inspect relative paths and disconnect without changing originals.
+- Tsar Chat reports model output tokens, decoding speed and total reply time.
+- Search exact identifiers and quoted phrases, follow shared identifiers across files, and calculate column summaries with evidence.
+- Read PowerPoint slides, OpenDocument text, JSON Lines and UTF-16 text with a byte order mark.
+
 ## 0.1.0-beta.2 · First public Windows beta
 
 - Ask Tsar now accepts direct prompts and follow-ups with recent conversation context. Inspect linked evidence, stop a generation or start a new chat.

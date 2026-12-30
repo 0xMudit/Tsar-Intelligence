@@ -1,6 +1,7 @@
 const {
   app,
   BrowserWindow,
+  dialog,
   protocol,
   net,
   ipcMain,
@@ -11,8 +12,14 @@ const { pathToFileURL } = require("node:url");
 const { openStore } = require("./store.cjs");
 const { createUpdater } = require("./updates.cjs");
 const origin = "tsar://app/";
-app.setName("Tsar");
-app.setAppUserModelId("io.github.0xmudit.tsar");
+const preview = !!require("../package.json").preview;
+app.setName(preview ? "Tsar Preview" : "Tsar");
+app.setAppUserModelId("io.github.0xmudit.tsar" + (preview ? ".preview" : ""));
+if (preview) {
+  const dir = path.join(app.getPath("appData"), "Tsar Preview");
+  require("node:fs").mkdirSync(dir, { recursive: true });
+  app.setPath("userData", dir);
+}
 if (!app.isPackaged && process.env.TSAR_TEST_PROFILE)
   app.setPath("userData", process.env.TSAR_TEST_PROFILE);
 protocol.registerSchemesAsPrivileged([
@@ -48,7 +55,23 @@ else {
       cb(false),
     );
     session.defaultSession.setPermissionCheckHandler(() => false);
-    store = openStore(path.join(app.getPath("userData"), "workspace.sqlite"));
+    store = openStore(
+      path.join(app.getPath("userData"), "workspace.sqlite"),
+      async () => {
+        const result = await dialog.showOpenDialog(win, {
+          title: "Connect a folder to Tsar",
+          buttonLabel: "Preview folder",
+          properties: ["openDirectory"],
+        });
+        return result.canceled ? null : result.filePaths[0];
+      },
+      [
+        app.getPath("userData"),
+        ...["Tsar", "Tsar Preview"].map((name) =>
+          path.join(app.getPath("appData"), name),
+        ),
+      ],
+    );
     win = new BrowserWindow({
       width: 1390,
       height: 910,
@@ -83,16 +106,22 @@ else {
     const updater = createUpdater(app, (state) => {
       if (!win.isDestroyed()) win.webContents.send("status", state);
     });
-    const automatic = () => store.get("automatic", "yes") === "yes";
+    const automatic = () => !preview && store.get("automatic", "yes") === "yes";
     handle("load", () => ({
       files: store.all(),
+      folders: store.folders.list(),
       space: store.get("space", "demo"),
       automatic: automatic(),
       version: app.getVersion(),
+      preview,
       update: updater.state(),
     }));
     handle("add", (files) => store.add(files));
     handle("remove", (hash) => store.remove(hash));
+    handle("folder:begin", store.folders.begin);
+    handle("folder:step", store.folders.step);
+    handle("folder:remove", store.folders.remove);
+    handle("folder:cancel", store.folders.cancel);
     handle("setting", (key, value) => {
       if (
         !(key === "space" && ["demo", "personal"].includes(value)) &&
@@ -100,14 +129,15 @@ else {
       )
         throw Error("Invalid setting");
       store.set(key, value);
-      if (key === "automatic" && value === "yes") void updater.check();
+      if (!preview && key === "automatic" && value === "yes")
+        void updater.check();
     });
-    handle("updates", updater.check);
+    handle("updates", preview ? updater.state : updater.check);
     handle("install", updater.install);
     require("./engine.cjs").initEngine(app, handle);
     win.once("ready-to-show", () => win.show());
     await win.loadURL(origin + "index.html");
-    if (app.isPackaged) {
+    if (app.isPackaged && !preview) {
       const tick = () => {
         if (automatic()) void updater.check();
       };

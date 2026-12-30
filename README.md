@@ -12,9 +12,15 @@ Tsar is a local-first Windows application for individuals and small businesses. 
 
 The installer is unsigned by Windows Authenticode. Windows may show an unknown publisher warning. Check the installer SHA-256 against the release notes before running. Start with fictional records. The local database is unencrypted.
 
+## Beta 0.2 preview from source
+
+Choose **Data sources → Connect folder → Choose folder**, review the folder and confirm. Tsar includes hidden files and nested folders. It skips links, junctions and its own profile directories. While open it checks connected folders every 30 seconds. Use **Refresh** to check immediately. Changes replace the indexed copy and clear previous chat context. A failed scan keeps the last successful snapshot with a warning. **Disconnect** removes the folder’s records and leaves originals and separate imports alone.
+
+**Tsar Chat** shows generated output tokens, generation speed when available, and total elapsed time. A direct calculation uses zero model tokens. Try “Which files mention PO-472?” or, with a table containing Region and Units, “Total units by region”. Ask for sum, average, minimum or maximum on a named column. Include the file name when more than one table matches. Check the linked evidence before acting on an answer.
+
 ## Try the beta
 
-Open **Example workspace → Ask Tsar** and send “How many files do we have?” Then ask “How many of them are CSVs?” or “List them.” Open any file chip to inspect the extracted text. Press **Enter** to send, **Shift + Enter** for a new line, or **New chat** to clear the conversation.
+Open **Example workspace → Tsar Chat** (called **Ask Tsar** in the published 0.1 build) and send “How many files do we have?” Then ask “How many of them are CSVs?” or “List them.” Open any file chip to inspect the extracted text. Press **Enter** to send, **Shift + Enter** for a new line, or **New chat** to clear the conversation.
 
 Ask “Did we pay INV-104 twice?” Inspect row 24 to see the reversal. Use **Ctrl K** to find a record or **Ctrl O** to import files into **My workspace**. Select a node in the graph to check its evidence.
 
@@ -25,11 +31,13 @@ Chat stays in memory for this session. Switching workspaces, changing the source
 | Input | Beta behavior |
 | --- | --- |
 | Text PDFs | Extracted pages, up to 200 pages. Scanned images need external OCR. |
-| CSV, TSV, JSON and UTF-8 text | Logical rows, JSON items or lines. The first delimited row supplies headers. |
+| CSV, TSV, JSON, JSONL and NDJSON | Logical rows or JSON items. The first delimited row supplies headers. |
+| PPTX, ODT, ODS and ODP | Slide text or paragraphs. Embedded media and visual layouts are excluded. |
+| Text | UTF-8 or UTF-16 with a byte order mark. |
 | DOCX and XLSX | Paragraphs and raw cell values. No macro execution or formula evaluation. |
 | Other files | Readable UTF-8 text when possible. Otherwise filename, size and fingerprint only. |
 
-Choose up to 40 files per batch and 25 MB per file. Large extractions can fall back to metadata. The beta stores up to 10,000 records per file and 48 MiB of serialized workspace snapshots. Repeated content is skipped. Changed versions remain separate until manually removed. Use the original file to confirm extracted text and layout.
+Manual imports accept up to 40 files per batch. Folder connections have no 40-file batch limit. Extraction limits are 25 MB and 10,000 records per file. Manual imports and connected folders each have a 48 MiB snapshot budget. Large or unsupported files in connected folders may have metadata only. Identical contents share a single search result with their paths. Manual imports of changed versions remain separate until removed. Use the original file to confirm extracted text and layout.
 
 ## Run from source
 
@@ -42,7 +50,9 @@ npm run runtime
 npm start
 ```
 
-Packaged builds check for signed GitHub updates at startup and every six hours, including beta releases. Disable automatic checks in Settings for offline use. Model downloads are separate. See [release instructions](docs/RELEASING.md) for publishing a version.
+Run `npm test`, `npm run build`, `npm run smoke` and `npm run smoke:folders` to verify this branch. `npm run preview` creates an unpacked Windows build under `release/beta-0.2/win-unpacked`. It uses a separate Tsar Preview profile and disables app updates.
+
+Regular packaged builds check for signed GitHub updates at startup and every six hours, including beta releases. Disable automatic checks in Settings for offline use. Model downloads are separate. See [release instructions](docs/RELEASING.md) for publishing a version.
 
 [Implementation](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Help](SUPPORT.md) · [Changelog](CHANGELOG.md)
 

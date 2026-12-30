@@ -1,5 +1,5 @@
 const { DatabaseSync } = require("node:sqlite");
-function openStore(file) {
+function openStore(file, picker, blocked) {
   const db = new DatabaseSync(file);
   db.exec(`PRAGMA secure_delete=ON;
  CREATE TABLE IF NOT EXISTS sources(hash TEXT PRIMARY KEY, payload TEXT NOT NULL);
@@ -51,15 +51,32 @@ function openStore(file) {
       throw e;
     }
   }
+  const folders = require("./folders.cjs").folderService(db, picker, blocked);
+  function all() {
+    const manual = db
+      .prepare("SELECT payload FROM sources ORDER BY rowid DESC")
+      .all()
+      .map((x) => JSON.parse(x.payload));
+    const sources = new Map(manual.map((f) => [f.hash, f]));
+    const roots = new Map(folders.list().map((f) => [f.id, f.name]));
+    for (const e of folders.entries()) {
+      const doc = JSON.parse(e.payload);
+      const existing = sources.get(doc.hash);
+      const source = existing ?? { ...doc, linkedOnly: true };
+      (source.locations ??= []).push({
+        id: e.folder,
+        path: roots.get(e.folder) + "/" + e.relative,
+      });
+      sources.set(doc.hash, source);
+    }
+    return [...sources.values()];
+  }
   return {
+    folders,
     get,
     set,
     add,
-    all: () =>
-      db
-        .prepare("SELECT payload FROM sources ORDER BY rowid DESC")
-        .all()
-        .map((x) => JSON.parse(x.payload)),
+    all,
     remove: (hash) =>
       db.prepare("DELETE FROM sources WHERE hash=?").run(hash).changes,
     close: () => db.close(),

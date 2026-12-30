@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { Folders, FolderPicker } from "./Folders";
 import { Model } from "./Model";
 import { createRoot } from "react-dom/client";
 import {
@@ -21,6 +22,7 @@ import {
   FileSearch,
   Trash2,
   FolderOpen,
+  FolderPlus,
   FlaskConical,
   ArrowUpDown,
   Download,
@@ -64,14 +66,14 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Graph, FileIcon, Tool } from "./Graph";
 import { demo, sizeLabel, ext, type Settings, type Source } from "./lib/data";
 import { references } from "./lib/search";
-import { Ask } from "./Chat";
+import { TsarChat } from "./Chat";
 import { Viewer, Results } from "./Investigate";
 import Import from "./Import";
 const nav = [
   ["Overview", LayoutDashboard],
   ["Data sources", Database],
   ["Knowledge graph", Network],
-  ["Ask Tsar", Sparkles],
+  ["Tsar Chat", Sparkles],
 ] as const;
 const spaces = { demo: "Example workspace", personal: "My workspace" };
 const api = window.tsar;
@@ -79,11 +81,14 @@ document.documentElement.classList.toggle(
   "dark",
   localStorage.getItem("appearance") !== "light",
 );
-type Modal = "import" | "help" | "settings" | "search" | "view" | "remove" | "";
+type Modal =
+  "folder" | "import" | "help" | "settings" | "search" | "view" | "remove" | "";
 function App() {
   const [dark, setDark] = useState(
     document.documentElement.classList.contains("dark"),
   );
+  const [syncing, setSyncing] = useState(false),
+    [stale, warn] = useState("");
   const [data, load] = useState<Settings>(),
     [samples, seed] = useState<Source[]>([]),
     [page, go] = useState(0),
@@ -186,8 +191,11 @@ function App() {
       notify("Removed from this workspace. The original is unchanged.");
     }
   }
-  const shown = files.filter((f) =>
-    f.name.toLowerCase().includes(filter.toLowerCase()),
+  const shown = files.filter(
+    (f) =>
+      f.locations?.some((l) =>
+        l.path.toLowerCase().includes(filter.toLowerCase()),
+      ) || f.name.toLowerCase().includes(filter.toLowerCase()),
   );
   if (sort) shown.sort((a, b) => a.name.localeCompare(b.name) * sort);
   const active = refs.find((r) => r[0] === focus) || refs[0];
@@ -261,7 +269,8 @@ function App() {
         </nav>
         <div className="status">
           <span className="dot" />
-          Local storage<span className="ml-auto">v{version}</span>
+          {data.preview ? "Preview" : "Local storage"}
+          <span className="ml-auto">v{version}</span>
         </div>
       </aside>
       <section className="stage">
@@ -295,6 +304,11 @@ function App() {
             {dark ? <Sun /> : <Moon />}
           </Tool>
         </header>
+        {!sample && stale && (
+          <p role="status" className="folder-warning">
+            {stale}
+          </p>
+        )}
         <main>
           <div className="inner">
             <div className="heading">
@@ -318,13 +332,47 @@ function App() {
                   }
                 </p>
               </div>
-              <Button onClick={() => start()} className="import">
-                <Plus />
-                Import data
-              </Button>
+              <div className="flex items-center gap-2 flex-wrap">
+                {page === 1 && (
+                  <Button
+                    variant="outline"
+                    disabled={syncing}
+                    onClick={() => show("folder")}
+                  >
+                    <FolderPlus />
+                    Connect folder
+                  </Button>
+                )}
+                <Button onClick={() => start()} className="import">
+                  <Plus />
+                  Import data
+                </Button>
+              </div>
             </div>
-            <Ask
-              key={space + files.map((f) => f.hash).join(",")}
+            <Folders
+              folders={data.folders}
+              visible={!sample && page === 1}
+              paused={!!modal}
+              onBusy={setSyncing}
+              onFailure={warn}
+              refresh={async () => {
+                const next = await api.load();
+                load(next);
+                if (
+                  !sample &&
+                  target &&
+                  !next.files.find((f) => f.hash === target.f.hash)
+                ) {
+                  show("");
+                  select(undefined);
+                }
+              }}
+            />
+            <TsarChat
+              key={space}
+              revision={files
+                .map((f) => f.hash + JSON.stringify(f.locations))
+                .join(",")}
               visible={page === 3}
               sample={sample}
               files={files}
@@ -425,7 +473,7 @@ function App() {
                         </>
                       ) : (
                         <Input
-                          placeholder="Filter by file name…"
+                          placeholder="Filter by name or folder…"
                           aria-label="Filter by file name"
                           className="max-w-sm"
                           value={filter}
@@ -467,7 +515,22 @@ function App() {
                                 }}
                               >
                                 <FileIcon file={f} />
-                                <span className="truncate">{f.name}</span>
+                                <span
+                                  className="truncate text-left"
+                                  title={f.locations
+                                    ?.map((l) => l.path)
+                                    .join("\n")}
+                                >
+                                  {f.name}
+                                  {f.locations && (
+                                    <span className="source-path">
+                                      {f.locations[0].path}
+                                      {f.locations.length > 1
+                                        ? " +" + (f.locations.length - 1)
+                                        : ""}
+                                    </span>
+                                  )}
+                                </span>
                               </Button>
                             </TableCell>
                             <TableCell>
@@ -503,7 +566,7 @@ function App() {
                                     <FileSearch />
                                     View records
                                   </DropdownMenuItem>
-                                  {!sample && (
+                                  {!sample && !f.linkedOnly && (
                                     <>
                                       <DropdownMenuSeparator />
                                       <DropdownMenuItem
@@ -543,9 +606,20 @@ function App() {
           if (!v) close();
         }}
       >
+        {modal === "folder" && (
+          <FolderPicker
+            close={close}
+            done={async () => {
+              await change("personal");
+              navigate(1);
+              notify("Folder connected. Changes will sync automatically.");
+            }}
+          />
+        )}
         {modal === "import" && (
           <Import
             start={drop}
+            folder={syncing ? undefined : () => show("folder")}
             existing={data.files}
             close={close}
             done={async (n) => {
@@ -586,7 +660,9 @@ function App() {
               <DialogTitle>Remove {target.f.name}?</DialogTitle>
               <DialogDescription>
                 This removes the snapshot, its records and connections from
-                Tsar. The original file stays on your computer.
+                Tsar. The original file stays on your computer.{" "}
+                {target.f.locations &&
+                  "A connected copy remains available until its folder is disconnected."}
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
@@ -613,7 +689,7 @@ function App() {
                 Start with the example
               </h2>
               <p>
-                Open Ask Tsar in Example workspace. Choose “Did we pay INV-104
+                Open Tsar Chat in Example workspace. Choose “Did we pay INV-104
                 twice?” Select a result to see the matching row.
               </p>
               <h2>
@@ -663,38 +739,50 @@ function App() {
                 device.
               </p>
               <Model />
-              <div className="flex justify-between items-center">
-                <h2>
-                  <Download />
-                  Automatic updates
-                </h2>
-                <Switch
-                  aria-label="Automatic updates"
-                  checked={automatic}
-                  onCheckedChange={async (v) => {
-                    await api.setting("automatic", v ? "yes" : "no");
-                    load(await api.load());
-                  }}
-                />
-              </div>
-              <p>
-                Check GitHub at startup and every six hours. Verified updates
-                install on exit. Turning this off stops future automatic checks.
-              </p>
-              <p role="status">{update.text}</p>
-            </div>
-            <DialogFooter>
-              {update.ready ? (
-                <Button onClick={() => api.install()}>
-                  Install and restart
-                </Button>
+              {data.preview ? (
+                <p>
+                  This local preview uses separate storage. Updates are disabled
+                  here.
+                </p>
               ) : (
-                <Button disabled={update.busy} onClick={() => api.updates()}>
-                  {update.busy && <LoaderCircle className="animate-spin" />}
-                  Check for updates
-                </Button>
+                <>
+                  <div className="flex justify-between items-center">
+                    <h2>
+                      <Download />
+                      Automatic updates
+                    </h2>
+                    <Switch
+                      aria-label="Automatic updates"
+                      checked={automatic}
+                      onCheckedChange={async (v) => {
+                        await api.setting("automatic", v ? "yes" : "no");
+                        load(await api.load());
+                      }}
+                    />
+                  </div>
+                  <p>
+                    Check GitHub at startup and every six hours. Verified
+                    updates install on exit. Turning this off stops future
+                    automatic checks.
+                  </p>
+                  <p role="status">{update.text}</p>
+                </>
               )}
-            </DialogFooter>
+            </div>
+            {!data.preview && (
+              <DialogFooter>
+                {update.ready ? (
+                  <Button onClick={() => api.install()}>
+                    Install and restart
+                  </Button>
+                ) : (
+                  <Button disabled={update.busy} onClick={() => api.updates()}>
+                    {update.busy && <LoaderCircle className="animate-spin" />}
+                    Check for updates
+                  </Button>
+                )}
+              </DialogFooter>
+            )}
           </DialogContent>
         )}
       </Dialog>

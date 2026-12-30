@@ -33,7 +33,7 @@ const run = () =>
     await page.screenshot({ path: "screens/settings.png", scale: "css" });
     await page.keyboard.press("Escape");
     await button("Use dark theme").click();
-    await button("Ask Tsar").click();
+    await button("Tsar Chat").click();
     await page.waitForTimeout(350);
     await page.screenshot({ path: "screens/welcome.png", scale: "css" });
     const prompt = page.getByRole("textbox", { name: "Message Tsar" });
@@ -43,6 +43,10 @@ const run = () =>
     };
     await send("how many files we have?");
     await page.getByText(/You have 5 files in this workspace/).waitFor();
+    assert.match(
+      await page.locator(".metrics").first().innerText(),
+      /0 model tokens.*ms/,
+    );
     await send("How many of them are CSVs?");
     await page.getByText(/You have 2 CSV files/).waitFor();
     await send("List them");
@@ -51,7 +55,7 @@ const run = () =>
       2,
     );
     await button("Overview").click();
-    await button("Ask Tsar").click();
+    await button("Tsar Chat").click();
     assert.equal(await page.locator(".exchange").count(), 3);
     await page.screenshot({ path: "screens/chat.png", scale: "css" });
     await button("New chat").click();
@@ -63,14 +67,21 @@ const run = () =>
     await page.locator(".evidence-link").first().click();
     await page.locator(".selected").waitFor();
     await page.keyboard.press("Escape");
+    await button("New chat").click();
+    await send("Who supplies PO-472?");
+    await page.getByText(/Juniper Paper \(SUP-22\)/).waitFor();
+    assert.equal(await page.locator(".evidence-link").count(), 2);
     if (process.env.TSAR_TEST_MODEL) {
       await button("New chat").click();
-      await send("Who supplies PO-472?");
+      await send("Describe the order PO-472 in one short sentence.");
       await page.getByText(/Qwen · verify/).waitFor({ timeout: 145000 });
       console.log(
         "Local model reply:",
         (await page.locator(".chat-answer").last().innerText()).slice(0, 260),
       );
+      const stats = await page.locator(".metrics").last().innerText();
+      console.log("Measured generation", stats);
+      assert.match(stats, /[1-9][0-9]* output tokens.*[0-9.]+ tok\/s/);
       await send("Tell me more about it");
       await page
         .getByText(/Qwen · verify/)
@@ -86,7 +97,7 @@ const run = () =>
     }
     await button("Example workspace").click();
     await page.getByRole("menuitem", { name: "My workspace" }).click();
-    await button("Ask Tsar").click();
+    await button("Tsar Chat").click();
     assert.equal(await page.locator(".exchange").count(), 0);
     await send("How many files do we have?");
     await page.getByText(/You have 0 files/).waitFor();
@@ -100,7 +111,7 @@ const run = () =>
       ]);
     await button("Import 3 files").click();
     await page.getByText("3 files imported", { exact: false }).waitFor();
-    await button("Ask Tsar").click();
+    await button("Tsar Chat").click();
     await send("how many files we have?");
     await page.getByText(/You have 3 files in this workspace/).waitFor();
     await button("Import data").click();

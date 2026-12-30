@@ -180,9 +180,17 @@ function initEngine(app, handle) {
         }),
       });
       if (!r.ok) throw Error("Local inference failed");
-      const text = (await r.json()).choices?.[0]?.message?.content;
+      const result = await r.json();
+      const text = result.choices?.[0]?.message?.content;
       if (!text?.trim()) throw Error("Empty answer");
-      return text.trim().slice(0, 4000);
+      const tokens =
+        result.usage?.completion_tokens ?? result.timings?.predicted_n;
+      const speed = result.timings?.predicted_per_second;
+      return {
+        text: text.trim().slice(0, 4000),
+        tokens: Number.isSafeInteger(tokens) ? tokens : null,
+        speed: Number.isFinite(speed) && speed > 0 ? speed : null,
+      };
     } finally {
       child?.kill();
       child = null;

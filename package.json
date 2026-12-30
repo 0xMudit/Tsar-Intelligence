@@ -1,7 +1,7 @@
 {
   "name": "tsar-intelligence",
   "productName": "Tsar",
-  "version": "0.1.0-beta.2",
+  "version": "0.2.0-beta.1",
   "description": "A private desktop evidence workspace",
   "main": "desktop/main.cjs",
   "author": "Tsar Intelligence contributors",
@@ -13,6 +13,8 @@
     "start": "npm run build && electron .",
     "test": "node --test tests/*.test.cjs",
     "smoke": "node scripts/smoke.cjs",
+    "smoke:folders": "node scripts/folder-smoke.cjs",
+    "preview": "npm run build && electron-builder --win --dir --x64 --publish never -c.directories.output=release/beta-0.2 -c.extraMetadata.preview=true",
     "dist": "npm run build && electron-builder --win nsis --x64 --publish never && node scripts/manifest.cjs",
     "release": "node scripts/publish.cjs"
   },

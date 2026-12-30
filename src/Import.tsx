@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import { Upload, FilePlus2, LoaderCircle, X } from "lucide-react";
+import { FolderPlus, Upload, FilePlus2, LoaderCircle, X } from "lucide-react";
 import {
   DialogContent,
   DialogHeader,
@@ -13,11 +13,13 @@ import { FileIcon } from "./Graph";
 import { parse, type Source, sizeLabel } from "./lib/data";
 export default function Import({
   start,
+  folder,
   existing,
   close,
   done,
 }: {
   start: File[];
+  folder?: () => void;
   existing: Source[];
   close: () => void;
   done: (n: number) => void;
@@ -112,6 +114,24 @@ export default function Import({
         <strong>Drop files or click to browse</strong>
         <span>PDF, CSV, Excel, Word, JSON, text · up to 25 MB each</span>
       </Button>
+      {!pending.length && !busy && (
+        <Button
+          className="folder-picker"
+          variant="outline"
+          disabled={!folder}
+          onClick={folder}
+        >
+          <FolderPlus />
+          <span>
+            Connect a folder
+            <span className="hint">
+              {folder
+                ? "Include subfolders and keep files in sync"
+                : "Wait for the current refresh to finish"}
+            </span>
+          </span>
+        </Button>
+      )}
       <p className="hint">
         Other formats may only show file details. Each changed file is a
         separate snapshot. Remove outdated copies to avoid overlap.

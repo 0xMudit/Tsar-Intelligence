@@ -30,13 +30,20 @@ export function Viewer({ f, at }: { f: Source; at?: string }) {
           {f.name}
         </DialogTitle>
         <DialogDescription>
-          Local snapshot · {sizeLabel(f.size)} ·{" "}
+          {f.locations?.[0]?.path ?? "Local snapshot"} · {sizeLabel(f.size)} ·{" "}
           {f.rows.length.toLocaleString()} records
         </DialogDescription>
       </DialogHeader>
       <details>
         <summary>Source details</summary>
-        <p className="hint break-all">SHA-256 · {f.hash}</p>
+        {f.locations?.map((l) => (
+          <p key={l.id + l.path} className="hint break-all">
+            {l.path}
+          </p>
+        ))}
+        <p className="hint break-all">
+          {f.metadataId ? "Metadata ID" : "SHA-256"} · {f.hash}
+        </p>
       </details>
       {!!f.rows.length && (
         <Input
@@ -83,7 +90,7 @@ export function Results({
 }) {
   const results = useMemo(() => search(files, query), [files, query]);
   const calc = useMemo(() => reconcile(files, query), [files, query]);
-  const found = calc
+  const found: ReturnType<typeof search> = calc
     ? [
         ...calc.records,
         ...results.filter(
@@ -111,7 +118,7 @@ export function Results({
             {found.length === 80 ? "Top 80" : found.length}
           </p>
         )}
-        {found.map(({ f, r }, i) => (
+        {found.map(({ f, r, excerpt }, i) => (
           <Button
             variant="ghost"
             key={i}
@@ -123,7 +130,7 @@ export function Results({
               <b>
                 {f.name} · {r.at}
               </b>
-              <p className="truncate">{r.text.slice(0, 300)}</p>
+              <p className="truncate">{(excerpt ?? r.text).slice(0, 300)}</p>
             </div>
             <ChevronRight />
           </Button>

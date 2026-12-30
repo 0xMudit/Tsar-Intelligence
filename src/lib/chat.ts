@@ -1,8 +1,10 @@
+import { analyze, resolveParty } from "./analysis.mjs";
+import { selectEvidence } from "./retrieval.mjs";
 import type { Source, Row } from "./data";
 import { search } from "./search";
 import { reconcile } from "./reconcile.mjs";
 
-export type Link = { f: Source; r?: Row };
+export type Link = { f: Source; r?: Row; excerpt?: string };
 export type Turn = {
   question: string;
   answer: string;
@@ -10,12 +12,19 @@ export type Turn = {
   kind: "workspace" | "ledger" | "model" | "help" | "error" | "pending";
   scope?: Source[];
   invoice?: string;
+  stats?: { tokens: number | null; speed: number | null; elapsed: number };
 };
 const formats: Record<string, string[]> = {
   pdf: ["pdf"],
   csv: ["csv"],
   tsv: ["tsv"],
   json: ["json", "jsonl", "ndjson"],
+  jsonl: ["jsonl", "ndjson"],
+  pptx: ["pptx"],
+  presentation: ["pptx", "odp"],
+  odt: ["odt"],
+  ods: ["ods"],
+  odp: ["odp"],
   excel: ["xlsx", "xls"],
   xlsx: ["xlsx"],
   word: ["docx", "doc"],
@@ -43,6 +52,14 @@ export function replyPlan(
     links: Link[] = [],
     extra: Partial<Turn> = {},
   ): Turn => ({ question, answer, kind, links, ...extra });
+  const party = resolveParty(files, question);
+  if (party)
+    return respond(party.answer, "workspace", party.links, {
+      scope: [...new Set<Source>(party.links.map((x: Link) => x.f))],
+    });
+  const calculated = analyze(files, question);
+  if (calculated)
+    return respond(calculated.answer, "workspace", calculated.links);
   const count = /\b(how many|number of|count|total)\b/.test(q);
   const fileWord = /\b(files?|sources?|documents?|uploads?|datasets?)\b/.test(
     q,
@@ -53,7 +70,7 @@ export function replyPlan(
       q,
     );
   const type = q.match(
-    /\b(pdf|csv|tsv|json|xlsx|excel|word|docx|md|markdown|text|txt)s?\b/,
+    /\b(pdf|csv|tsv|json|jsonl|pptx|presentation|odp|ods|odt|xlsx|excel|word|docx|md|markdown|text|txt)s?\b/,
   )?.[1];
   const named = files.filter((f) => q.includes(f.name.toLowerCase()));
   const follow =
@@ -67,6 +84,37 @@ export function replyPlan(
       : follow && prev?.scope
         ? prev.scope
         : files;
+  const mention = q
+    .match(
+      /\b(?:mention(?:s|ing)?|contain(?:s|ing)?|include(?:s|ing)?|refer(?:s)? to)\s+(.+?)\s*[?.!]*$/,
+    )?.[1]
+    ?.replace(/^"|"$/g, "")
+    .trim();
+  if (mention && (fileWord || type) && (listing || count) && !recordWord) {
+    const matches: Link[] = [];
+    for (const f of scope) {
+      const r = f.rows.find(
+        (r) =>
+          r.text.toLowerCase().includes(mention) &&
+          (!/^[a-z]{1,12}[-_]?\d{2,12}$/.test(mention) ||
+            r.text
+              .toLowerCase()
+              .match(/[\p{L}\d]+(?:[-_][\p{L}\d]+)*/gu)
+              ?.includes(mention)),
+      );
+      if (r) matches.push({ f, r });
+    }
+    return respond(
+      "I found " +
+        plural(matches.length, "file") +
+        " containing “" +
+        mention +
+        "” in the extracted text.",
+      "workspace",
+      matches.slice(0, 30),
+      { scope: matches.map((m) => m.f) },
+    );
+  }
   const inventory =
     (count && (recordWord || fileWord || type)) ||
     (listing && (fileWord || type || (follow && prev?.scope))) ||
@@ -74,14 +122,19 @@ export function replyPlan(
     (type && prev?.scope && q.split(/\s+/).length < 5);
   if (
     inventory &&
-    !/\b(mention|contain|containing|about|discuss|refer|summari[sz]e|describe|explain|matching|match|where|says?|include|related|named)\b/.test(
+    !/\b(mentions?|mentioning|contains?|containing|about|discuss|refer|summari[sz]e|describe|explain|matching|match|where|says?|include|related|named)\b/.test(
       q,
     ) &&
     !finance.test(q)
   ) {
     const rows = scope.reduce((n, f) => n + f.rows.length, 0);
     const names = type ? type.toUpperCase() + " file" : "file";
-    const filesLabel = plural(scope.length, names);
+    const paths = scope.reduce((n, f) => n + (f.locations?.length ?? 0), 0);
+    const filesLabel =
+      plural(scope.length, names) +
+      (paths > scope.length
+        ? " (unique content across " + paths + " paths)"
+        : "");
     const group = new Map<string, number>();
     for (const f of scope) {
       const key = format(f).toUpperCase();
@@ -174,7 +227,7 @@ export function replyPlan(
     for (const f of evidence.slice(0, 6))
       if (f.rows[0]) hits.push({ f, r: f.rows[0], score: 1 });
   }
-  const links = hits.slice(0, 6);
+  const links: Link[] = selectEvidence(evidence, hits, terms);
   if (finance.test(q) || invoice)
     return respond(
       "I can’t verify a payment from these records. I need one matching INR ledger with explicit invoice and reversal references.",
@@ -201,15 +254,15 @@ export function replyPlan(
 export function contextFor(turn: Turn, history: Turn[]) {
   const evidence = turn.links
     .map(
-      ({ f, r }, i) =>
+      ({ f, r, excerpt }, i) =>
         "[" +
         (i + 1) +
         "] " +
-        f.name.slice(0, 120) +
+        (f.locations?.[0]?.path ?? f.name).slice(-120) +
         " " +
         r?.at +
         " " +
-        r?.text.slice(0, 730),
+        (excerpt ?? r?.text.slice(0, 730)),
     )
     .join("\n");
   const recent = history
