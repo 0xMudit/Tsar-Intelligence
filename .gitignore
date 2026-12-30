@@ -11,6 +11,7 @@ release/
 *.tsbuildinfo
 .test-profile/
 screens/
+.vercel/
 runtime/
 *.gguf
 *.partial

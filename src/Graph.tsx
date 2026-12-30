@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import {
+  ImageIcon,
   FileText,
   FileSpreadsheet,
   Braces,
@@ -20,6 +21,8 @@ import { ext, type Source } from "./lib/data";
 import type { references } from "./lib/search";
 export function appearance(f: Source) {
   const kind = ext(f.name);
+  if (/^(png|jpe?g|webp|gif|bmp|avif)$/.test(kind))
+    return { Icon: ImageIcon, color: "var(--highlight)" };
   if (["csv", "tsv", "xlsx"].includes(kind))
     return { Icon: FileSpreadsheet, color: "var(--success)" };
   if (["json", "jsonl", "ndjson"].includes(kind))

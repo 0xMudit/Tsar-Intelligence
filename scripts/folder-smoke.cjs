@@ -40,6 +40,15 @@ write(
     ),
   }),
 );
+const { Resvg } = require("@resvg/resvg-js");
+write(
+  "sample.png",
+  new Resvg(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="220"><rect width="800" height="220" fill="white"/><text x="40" y="135" font-family="Arial" font-size="72" fill="black">SUMMER SALES</text></svg>',
+  )
+    .render()
+    .asPng(),
+);
 const launch = () =>
   _electron.launch({
     args: ["."],
@@ -68,7 +77,7 @@ const launch = () =>
     await btn("Import data").click();
     await page.getByRole("button", { name: /Connect a folder/ }).click();
     await btn("Choose folder").click();
-    await page.getByText(/5 files · 1 subfolders?/).waitFor();
+    await page.getByText(/6 files · 1 subfolders?/).waitFor();
     await page.screenshot({ path: "screens/folder-choice.png", scale: "css" });
     await page
       .getByRole("dialog")
@@ -76,11 +85,19 @@ const launch = () =>
       .click();
     await page.getByText("Connected folders").waitFor();
     await page.locator("tbody tr").first().waitFor();
-    assert.equal(await page.locator("tbody tr").count(), 5);
+    assert.equal(await page.locator("tbody tr").count(), 6);
     assert.equal(await page.getByText("Metadata", { exact: true }).count(), 0);
     await page.waitForTimeout(400);
     await page.screenshot({ path: "screens/folders.png", scale: "css" });
     await btn("Tsar Chat").click();
+    await send("How many images do we have?");
+    await page.getByText(/You have 1 IMAGE file/).waitFor();
+    await send("tell me about each file");
+    await page.getByText(/800 × 220 px/).waitFor();
+    console.log(
+      "Picture test",
+      await page.locator(".chat-answer").last().innerText(),
+    );
     await send("Total units by region");
     await page.getByText(/North · 30/).waitFor();
     await page.getByText(/South · 15/).waitFor();

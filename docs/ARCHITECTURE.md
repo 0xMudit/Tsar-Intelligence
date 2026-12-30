@@ -36,4 +36,6 @@ The personal workspace is single-user. SQLite is local and unencrypted. The exam
 | `desktop/model.cjs`, `engine.cjs`, `src/Model.tsx` | Download, integrity checks, inference and model controls |
 | `desktop/updates.cjs`, `scripts/manifest.cjs` | Signed GitHub Releases update channel |
 
-The beta does not implement general OCR, shared workspaces, training on user data, a full ontology, a vector database or arbitrary database connectors.
+For supported pictures, Chromium renders a bounded PNG and samples colors. A static Windows PowerShell script receives PNG bytes through standard input, runs Windows OCR locally and returns text. No file path or image data enters the command string. Images remain usable without OCR. Scanned PDF pages still need external OCR.
+
+The beta does not implement visual subject recognition, shared workspaces, training on user data, a full ontology, a vector database or arbitrary database connectors.

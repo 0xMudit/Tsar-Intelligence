@@ -116,6 +116,7 @@ else {
       preview,
       update: updater.state(),
     }));
+    handle("recognize", (png) => require("./ocr.cjs").recognize(png));
     handle("add", (files) => store.add(files));
     handle("remove", (hash) => store.remove(hash));
     handle("folder:begin", store.folders.begin);

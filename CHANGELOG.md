@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0-beta.1 · Local preview
+## 0.2.0-beta.1 · Windows x64
+
+- Ask for a per-file overview. Inspect image dimensions and colors and search text recognized by Windows OCR when available.
 
 - Connect folders recursively and refresh changes in the background. Inspect relative paths and disconnect without changing originals.
 - Tsar Chat reports model output tokens, decoding speed and total reply time.

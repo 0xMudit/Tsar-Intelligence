@@ -1,3 +1,4 @@
+import { picture, readPicture } from "./image";
 import Papa from "papaparse";
 import { unzipSync } from "fflate";
 import worker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
@@ -68,6 +69,7 @@ declare global {
         problem: string;
         busy: boolean;
       }>;
+      recognize: (png: string) => Promise<string | null>;
       ask: (
         question: string,
         evidence: string,
@@ -176,7 +178,9 @@ export async function parse(file: File): Promise<Source> {
   let rows: Row[] = [],
     note = "";
   try {
-    if (type === "pdf") {
+    if (picture.test(file.name)) {
+      ({ rows, note } = await readPicture(file));
+    } else if (type === "pdf") {
       const pdf = await import("pdfjs-dist");
       pdf.GlobalWorkerOptions.workerSrc = worker;
       const job = pdf.getDocument({

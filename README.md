@@ -6,21 +6,21 @@
 
 Tsar is a local-first Windows application for individuals and small businesses. Import files, explore shared references and open the extracted records behind a finding.
 
-**Beta 0.1 · Windows x64 · MIT**
+**Beta 0.2 · Windows x64 · MIT**
 
-[Download Tsar for Windows](https://github.com/0xMudit/Tsar-Intelligence/releases/download/v0.1.0-beta.2/Tsar-Setup-0.1.0-beta.2.exe) · [Release notes](https://github.com/0xMudit/Tsar-Intelligence/releases/tag/v0.1.0-beta.2)
+[Download Tsar for Windows](https://github.com/0xMudit/Tsar-Intelligence/releases/download/v0.2.0-beta.1/Tsar-Setup-0.2.0-beta.1.exe) · [Release notes](https://github.com/0xMudit/Tsar-Intelligence/releases/tag/v0.2.0-beta.1)
 
 The installer is unsigned by Windows Authenticode. Windows may show an unknown publisher warning. Check the installer SHA-256 against the release notes before running. Start with fictional records. The local database is unencrypted.
 
-## Beta 0.2 preview from source
+## Connect a folder
 
 Choose **Data sources → Connect folder → Choose folder**, review the folder and confirm. Tsar includes hidden files and nested folders. It skips links, junctions and its own profile directories. While open it checks connected folders every 30 seconds. Use **Refresh** to check immediately. Changes replace the indexed copy and clear previous chat context. A failed scan keeps the last successful snapshot with a warning. **Disconnect** removes the folder’s records and leaves originals and separate imports alone.
 
-**Tsar Chat** shows generated output tokens, generation speed when available, and total elapsed time. A direct calculation uses zero model tokens. Try “Which files mention PO-472?” or, with a table containing Region and Units, “Total units by region”. Ask for sum, average, minimum or maximum on a named column. Include the file name when more than one table matches. Check the linked evidence before acting on an answer.
+**Tsar Chat** shows generated output tokens, generation speed when available, and total elapsed time. A direct calculation uses zero model tokens. Try “Tell me about each file”, “Which files mention PO-472?” or, with a table containing Region and Units, “Total units by region”. Ask for sum, average, minimum or maximum on a named column. Include the file name when more than one table matches. Check the linked evidence before acting on an answer.
 
 ## Try the beta
 
-Open **Example workspace → Tsar Chat** (called **Ask Tsar** in the published 0.1 build) and send “How many files do we have?” Then ask “How many of them are CSVs?” or “List them.” Open any file chip to inspect the extracted text. Press **Enter** to send, **Shift + Enter** for a new line, or **New chat** to clear the conversation.
+Open **Example workspace → Tsar Chat** and send “How many files do we have?” Then ask “How many of them are CSVs?” or “List them.” Open any file chip to inspect the extracted text. Press **Enter** to send, **Shift + Enter** for a new line, or **New chat** to clear the conversation.
 
 Ask “Did we pay INV-104 twice?” Inspect row 24 to see the reversal. Use **Ctrl K** to find a record or **Ctrl O** to import files into **My workspace**. Select a node in the graph to check its evidence.
 
@@ -30,6 +30,7 @@ Chat stays in memory for this session. Switching workspaces, changing the source
 
 | Input | Beta behavior |
 | --- | --- |
+| PNG, JPEG, BMP, GIF, WebP and AVIF | Image size, orientation and sampled colors. Windows OCR reads visible text when available. Check recognition errors against the original. The model cannot identify subjects. |
 | Text PDFs | Extracted pages, up to 200 pages. Scanned images need external OCR. |
 | CSV, TSV, JSON, JSONL and NDJSON | Logical rows or JSON items. The first delimited row supplies headers. |
 | PPTX, ODT, ODS and ODP | Slide text or paragraphs. Embedded media and visual layouts are excluded. |

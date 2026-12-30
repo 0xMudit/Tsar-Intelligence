@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld("tsar", {
   updates: invoke("updates"),
   install: invoke("install"),
   model: invoke("model"),
+  recognize: invoke("recognize"),
   ask: invoke("ask"),
   stop: invoke("stop"),
   onUpdate: (fn) => {

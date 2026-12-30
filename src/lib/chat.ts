@@ -1,3 +1,5 @@
+import { picture } from "./image";
+import { sizeLabel } from "./data";
 import { analyze, resolveParty } from "./analysis.mjs";
 import { selectEvidence } from "./retrieval.mjs";
 import type { Source, Row } from "./data";
@@ -15,6 +17,11 @@ export type Turn = {
   stats?: { tokens: number | null; speed: number | null; elapsed: number };
 };
 const formats: Record<string, string[]> = {
+  image: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"],
+  photo: ["png", "jpg", "jpeg", "webp", "gif", "bmp", "avif"],
+  png: ["png"],
+  jpg: ["jpg", "jpeg"],
+  jpeg: ["jpg", "jpeg"],
   pdf: ["pdf"],
   csv: ["csv"],
   tsv: ["tsv"],
@@ -70,7 +77,7 @@ export function replyPlan(
       q,
     );
   const type = q.match(
-    /\b(pdf|csv|tsv|json|jsonl|pptx|presentation|odp|ods|odt|xlsx|excel|word|docx|md|markdown|text|txt)s?\b/,
+    /\b(image|photo|png|jpg|jpeg|pdf|csv|tsv|json|jsonl|pptx|presentation|odp|ods|odt|xlsx|excel|word|docx|md|markdown|text|txt)s?\b/,
   )?.[1];
   const named = files.filter((f) => q.includes(f.name.toLowerCase()));
   const follow =
@@ -84,6 +91,55 @@ export function replyPlan(
       : follow && prev?.scope
         ? prev.scope
         : files;
+  const describe =
+    /\b(tell me about|describe|summari[sz]e|explain|details (?:of|about|for)|overview of|what(?:'s| is) in|what do you see in)\b/.test(
+      q,
+    );
+  if (
+    describe &&
+    (named.some((f) => picture.test(f.name)) ||
+      (/\b(each|every|all|these|those|them|images?|photos?)\b/.test(q) &&
+        (fileWord || type || follow)))
+  ) {
+    const selected =
+      !named.length &&
+      !type &&
+      prev?.scope &&
+      /\b(each|them|these|those)\b/.test(q)
+        ? prev.scope
+        : scope;
+    if (!selected.length)
+      return respond("I couldn't find files in this selection.", "workspace");
+    const shown = selected.slice(0, 30);
+    const lines = shown.map((f, i) => {
+      const path = f.locations?.[0]?.path || f.name;
+      const image = picture.test(f.name);
+      const sample = f.rows
+        .slice(0, 2)
+        .map(
+          (r) =>
+            (r.at === "Recognized text" ? "Detected text · " : "") +
+            r.text.trim().replace(/\s+/g, " "),
+        )
+        .join(" · ");
+      const info = sample
+        ? (image ? "" : plural(f.rows.length, "record") + " · ") +
+          sample.slice(0, 260) +
+          (sample.length > 260 ? "…" : "")
+        : f.note || "Only file details are available.";
+      return i + 1 + ". " + path + " · " + sizeLabel(f.size) + "\n" + info;
+    });
+    if (shown.some((f) => picture.test(f.name)))
+      lines.push(
+        "Image details come from pixel measurements and available text recognition. Check the original for text errors. I can’t identify people or objects.",
+      );
+    return respond(
+      lines.join("\n"),
+      "workspace",
+      shown.map((f) => ({ f, r: f.rows[0] })),
+      { scope: selected },
+    );
+  }
   const mention = q
     .match(
       /\b(?:mention(?:s|ing)?|contain(?:s|ing)?|include(?:s|ing)?|refer(?:s)? to)\s+(.+?)\s*[?.!]*$/,

@@ -10,6 +10,9 @@ const inside = (root, item) => {
 };
 const identity = (stat) => String(stat.dev) + ":" + String(stat.ino);
 const stamp = (s) => [identity(s), s.size, s.mtimeNs, s.ctimeNs].join(":");
+const parsedStamp = (item) =>
+  item.stamp +
+  (/\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(item.relative) ? ":image1" : "");
 async function inspect(root, location, dir = false) {
   if (!inside(root, location)) throw Error("Outside selected folder");
   const s = await fs.lstat(location, { bigint: true });
@@ -177,7 +180,7 @@ function folderService(db, picker, blocked = []) {
       job.changes = [];
       for (const item of files) {
         const prev = old.get(item.relative);
-        if (item.stamp === prev?.stamp) job.bytes += prev.bytes;
+        if (parsedStamp(item) === prev?.stamp) job.bytes += prev.bytes;
         else job.changes.push(item);
         old.delete(item.relative);
       }
@@ -313,7 +316,7 @@ function folderService(db, picker, blocked = []) {
     }
     job.bytes += Buffer.byteLength(payload);
     job.stage.set(item.relative, {
-      stamp: item.unavailable ? "retry" : item.stamp,
+      stamp: item.unavailable ? "retry" : parsedStamp(item),
       hash: item.hash,
       payload,
     });
