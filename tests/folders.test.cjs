@@ -6,7 +6,11 @@ const fs = require("node:fs"),
   os = require("node:os"),
   crypto = require("node:crypto");
 function fixture(t) {
-  const base = fs.mkdtempSync(path.join(os.tmpdir(), "tsar-watch-"));
+  // Windows runners can expose TEMP through an 8.3 alias. Supply the
+  // canonical location a directory picker returns, leaving child links intact.
+  const base = fs.realpathSync.native(
+    fs.mkdtempSync(path.join(os.tmpdir(), "tsar-watch-")),
+  );
   const root = path.join(base, "data");
   const nested = path.join(root, "Q1", "receipts");
   fs.mkdirSync(nested, { recursive: true });

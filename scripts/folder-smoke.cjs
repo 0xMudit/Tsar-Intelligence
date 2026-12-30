@@ -3,7 +3,10 @@ const fs = require("node:fs"),
   path = require("node:path"),
   os = require("node:os"),
   assert = require("node:assert/strict");
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), "tsar-folders-"));
+// Match the full path returned by the native picker even when TEMP uses a short alias.
+const dir = fs.realpathSync.native(
+  fs.mkdtempSync(path.join(os.tmpdir(), "tsar-folders-")),
+);
 const profile = path.join(dir, "profile"),
   root = path.join(dir, "Sales"),
   nested = path.join(root, "East");
