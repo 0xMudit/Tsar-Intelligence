@@ -1,17 +1,26 @@
+<img src="public/mark.svg" alt="Tsar elephant" width="80">
+
 # Tsar Intelligence
 
 **Follow a question across your files. Check every finding against the original.**
 
 Tsar is a local-first Windows application for individuals and small businesses. Import files, explore shared references and open the extracted records behind a finding.
 
-> **0.1.0-beta.1 · Windows x64 · MIT**
-> Local candidate. No public installer has been published yet. Check [Releases](https://github.com/0xMudit/Tsar-Intelligence/releases) for published builds. Start with fictional records. The local database is unencrypted.
+**Beta 0.1 · Windows x64 · MIT**
+
+[Download Tsar for Windows](https://github.com/0xMudit/Tsar-Intelligence/releases/download/v0.1.0-beta.2/Tsar-Setup-0.1.0-beta.2.exe) · [Release notes](https://github.com/0xMudit/Tsar-Intelligence/releases/tag/v0.1.0-beta.2)
+
+The installer is unsigned by Windows Authenticode. Windows may show an unknown publisher warning. Check the installer SHA-256 against the release notes before running. Start with fictional records. The local database is unencrypted.
 
 ## Try the beta
 
-Open **Example workspace → Ask Tsar → Did we pay INV-104 twice?** Inspect row 24 to see the reversal. Use **Ctrl K** to find a record or **Ctrl O** to import files into **My workspace**. Select a node in the graph to check its evidence.
+Open **Example workspace → Ask Tsar** and send “How many files do we have?” Then ask “How many of them are CSVs?” or “List them.” Open any file chip to inspect the extracted text. Press **Enter** to send, **Shift + Enter** for a new line, or **New chat** to clear the conversation.
 
-For a local explanation, choose **Settings → Download Qwen**. Tsar downloads the [Qwen2.5 0.5B Instruct Q2_K model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) directly from Hugging Face, verifies the 415 MB file and uses a bundled llama.cpp CPU runtime. Ask “Who supplies PO-472?” and select **Explain**. Treat small-model answers as drafts. The example payment calculation runs independently of inference.
+Ask “Did we pay INV-104 twice?” Inspect row 24 to see the reversal. Use **Ctrl K** to find a record or **Ctrl O** to import files into **My workspace**. Select a node in the graph to check its evidence.
+
+For general chat and local explanations, choose **Settings → Download Qwen**. Tsar downloads the [Qwen2.5 0.5B Instruct Q2_K model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) directly from Hugging Face, verifies the 415 MB file and uses a bundled llama.cpp CPU runtime. Try “Who supplies PO-472?” The model gets up to six matches and three recent exchanges. Treat generated answers as drafts. File counts and the example payment calculation work without a model.
+
+Chat stays in memory for this session. Switching workspaces, changing the source set or restarting clears it. Use the sun or moon in the top bar to switch between the light and dark variants of [Vescrow 1.2 by Abdulmuiz Adelaja](https://tweakcn.com/themes/cml5dyjea000004jr66ytcg0l).
 
 | Input | Beta behavior |
 | --- | --- |

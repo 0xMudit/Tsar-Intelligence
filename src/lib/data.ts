@@ -28,15 +28,18 @@ declare global {
       updates: () => Promise<Update>;
       install: () => Promise<boolean>;
       onUpdate: (cb: (u: Update) => void) => () => void;
-      model: (
-        action: string,
-      ) => Promise<{
+      model: (action: string) => Promise<{
         installed: boolean;
         progress: number | null;
         problem: string;
         busy: boolean;
       }>;
-      ask: (question: string, evidence: string) => Promise<string>;
+      ask: (
+        question: string,
+        evidence: string,
+        recent: { question: string; answer: string }[],
+      ) => Promise<string>;
+      stop: () => Promise<void>;
     };
   }
 }

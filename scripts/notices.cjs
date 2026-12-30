@@ -11,7 +11,8 @@ const names = [
   "class-variance-authority",
   "clsx",
   "tailwind-merge",
-  "@fontsource-variable/geist",
+  "@fontsource-variable/bricolage-grotesque",
+  "@fontsource-variable/jetbrains-mono",
   "papaparse",
   "fflate",
   "pdfjs-dist",
@@ -31,7 +32,10 @@ function add(name, base = process.cwd()) {
   );
   const file = fs.readdirSync(dir).find((x) => /^licen[cs]e(\..+)?$/i.test(x));
   const license = file
-    ? fs.readFileSync(path.join(dir, file), "utf8").trim()
+    ? fs
+        .readFileSync(path.join(dir, file), "utf8")
+        .trim()
+        .replace(/[ \t]+$/gm, "")
     : pkg.license;
   licenses.set(license, [
     ...(licenses.get(license) || []),

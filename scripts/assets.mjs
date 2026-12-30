@@ -2,16 +2,12 @@ import fs from "node:fs";
 import { Resvg } from "@resvg/resvg-js";
 import ico from "png-to-ico";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
-const logo = fs
-  .readFileSync("public/mark.svg", "utf8")
-  .replace(
-    "><path",
-    '><rect width="36" height="36" rx="8" fill="#161817"/><path',
-  );
+const logo = fs.readFileSync("public/mark.svg", "utf8");
 const png = new Resvg(logo, { fitTo: { mode: "width", value: 256 } })
   .render()
   .asPng();
 fs.writeFileSync("assets/tsar.ico", await ico(png));
+if (process.argv.includes("--icon-only")) process.exit(0);
 const doc = await PDFDocument.create({ updateMetadata: false });
 const p = doc.addPage([440, 560]),
   font = await doc.embedFont(StandardFonts.Helvetica);

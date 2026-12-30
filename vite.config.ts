@@ -4,6 +4,7 @@ import tailwind from "@tailwindcss/vite";
 import path from "node:path";
 export default defineConfig({
   base: "./",
+  build: { assetsInlineLimit: 0 },
   plugins: [react(), tailwind()],
   resolve: { alias: { "@": path.resolve("src") } },
 });

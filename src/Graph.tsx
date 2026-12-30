@@ -21,11 +21,11 @@ import type { references } from "./lib/search";
 export function appearance(f: Source) {
   const kind = ext(f.name);
   if (["csv", "tsv", "xlsx"].includes(kind))
-    return { Icon: FileSpreadsheet, color: "#49d6a0" };
+    return { Icon: FileSpreadsheet, color: "var(--success)" };
   if (["json", "jsonl", "ndjson"].includes(kind))
-    return { Icon: Braces, color: "#edb459" };
-  if (kind === "pdf") return { Icon: FileText, color: "#f38381" };
-  return { Icon: FileText, color: "#8eabff" };
+    return { Icon: Braces, color: "var(--gold)" };
+  if (kind === "pdf") return { Icon: FileText, color: "var(--danger-ink)" };
+  return { Icon: FileText, color: "var(--highlight)" };
 }
 export function FileIcon({ file }: { file: Source }) {
   const { Icon, color } = appearance(file);
@@ -106,7 +106,7 @@ export function Graph({
     x: 50,
     y: 46,
     label: id?.[0] || "Sources",
-    color: "#50e3aa",
+    color: "var(--highlight)",
     Icon: id ? Hash : Files,
     action: () => (id ? lookup(id[0]) : expand()),
     role: "root",
@@ -161,7 +161,7 @@ export function Graph({
       x,
       y,
       label,
-      color: "#b39afa",
+      color: "var(--gold)",
       Icon: Hash,
       action: () => {
         setFocus(label);
@@ -231,7 +231,7 @@ export function Graph({
                 <g key={i + "-" + j}>
                   <path
                     d={`M${x},${y} C${x + dx * 0.48},${y} ${x + dx * 0.52},${y + dy} ${x + dx},${y + dy}`}
-                    stroke={i ? "#9079c0" : "#3aa983"}
+                    stroke={i ? "var(--gold)" : "var(--chart-1)"}
                     strokeOpacity={i ? ".55" : ".74"}
                     strokeWidth="1.3"
                     vectorEffect="non-scaling-stroke"
@@ -242,7 +242,7 @@ export function Graph({
                     cx={x + dx / 2}
                     cy={y + dy / 2}
                     r="2.6"
-                    fill={i ? "#a890df" : "#51d4a4"}
+                    fill={i ? "var(--gold)" : "var(--highlight)"}
                   />
                 </g>
               );

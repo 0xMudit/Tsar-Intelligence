@@ -12,6 +12,7 @@ contextBridge.exposeInMainWorld("tsar", {
   install: invoke("install"),
   model: invoke("model"),
   ask: invoke("ask"),
+  stop: invoke("stop"),
   onUpdate: (fn) => {
     const cb = (_, data) => fn(data);
     ipcRenderer.on("status", cb);

@@ -1,0 +1,223 @@
+import type { Source, Row } from "./data";
+import { search } from "./search";
+import { reconcile } from "./reconcile.mjs";
+
+export type Link = { f: Source; r?: Row };
+export type Turn = {
+  question: string;
+  answer: string;
+  links: Link[];
+  kind: "workspace" | "ledger" | "model" | "help" | "error" | "pending";
+  scope?: Source[];
+  invoice?: string;
+};
+const formats: Record<string, string[]> = {
+  pdf: ["pdf"],
+  csv: ["csv"],
+  tsv: ["tsv"],
+  json: ["json", "jsonl", "ndjson"],
+  excel: ["xlsx", "xls"],
+  xlsx: ["xlsx"],
+  word: ["docx", "doc"],
+  docx: ["docx"],
+  markdown: ["md", "markdown"],
+  text: ["txt"],
+  txt: ["txt"],
+  md: ["md"],
+};
+const plural = (n: number, label: string) =>
+  n.toLocaleString() + " " + label + (n === 1 ? "" : "s");
+const format = (f: Source) => f.name.split(".").pop()!.toLowerCase();
+const finance =
+  /\b(?:paid|pay|payments?|debits?|credits?|reversals?|balance|refunds?|net amount|how much)\b/i;
+export function replyPlan(
+  files: Source[],
+  question: string,
+  history: Turn[],
+): Turn {
+  const q = question.trim().toLowerCase();
+  const prev = history.at(-1);
+  const respond = (
+    answer: string,
+    kind: Turn["kind"],
+    links: Link[] = [],
+    extra: Partial<Turn> = {},
+  ): Turn => ({ question, answer, kind, links, ...extra });
+  const count = /\b(how many|number of|count|total)\b/.test(q);
+  const fileWord = /\b(files?|sources?|documents?|uploads?|datasets?)\b/.test(
+    q,
+  );
+  const recordWord = /\b(rows?|records?|entries|lines?)\b/.test(q);
+  const listing =
+    /\b(list|which|what|show|name|display|tell me|give me|do (we|i) have)\b/.test(
+      q,
+    );
+  const type = q.match(
+    /\b(pdf|csv|tsv|json|xlsx|excel|word|docx|md|markdown|text|txt)s?\b/,
+  )?.[1];
+  const named = files.filter((f) => q.includes(f.name.toLowerCase()));
+  const follow =
+    /\b(them|these|those|ones|of them|they|it|that file|this file|the first|the second|the third)\b/.test(
+      q,
+    );
+  const scope = named.length
+    ? named
+    : type
+      ? files.filter((f) => formats[type].includes(format(f)))
+      : follow && prev?.scope
+        ? prev.scope
+        : files;
+  const inventory =
+    (count && (recordWord || fileWord || type)) ||
+    (listing && (fileWord || type || (follow && prev?.scope))) ||
+    (/\b(largest|biggest|smallest)\b/.test(q) && (fileWord || prev?.scope)) ||
+    (type && prev?.scope && q.split(/\s+/).length < 5);
+  if (
+    inventory &&
+    !/\b(mention|contain|containing|about|discuss|refer|summari[sz]e|describe|explain|matching|match|where|says?|include|related|named)\b/.test(
+      q,
+    ) &&
+    !finance.test(q)
+  ) {
+    const rows = scope.reduce((n, f) => n + f.rows.length, 0);
+    const names = type ? type.toUpperCase() + " file" : "file";
+    const filesLabel = plural(scope.length, names);
+    const group = new Map<string, number>();
+    for (const f of scope) {
+      const key = format(f).toUpperCase();
+      group.set(key, (group.get(key) || 0) + 1);
+    }
+    const breakdown = [...group].map(([name, n]) => n + " " + name).join(", ");
+    const size = q.match(/\b(largest|biggest|smallest)\b/)?.[1];
+    if (size && scope.length) {
+      const f = scope.reduce((a, b) =>
+        (size === "smallest" ? a.size <= b.size : a.size >= b.size) ? a : b,
+      );
+      return respond(
+        f.name + " is the " + size + " at " + plural(f.size, "byte") + ".",
+        "workspace",
+        [{ f }],
+        { scope: [f] },
+      );
+    }
+    const answer = recordWord
+      ? "There " +
+        (rows === 1 ? "is " : "are ") +
+        plural(rows, "extracted record") +
+        " across " +
+        filesLabel +
+        "."
+      : scope.length
+        ? "You have " +
+          filesLabel +
+          " in " +
+          (scope === files ? "this workspace" : "this selection") +
+          "." +
+          (type || group.size > 10 ? "" : " " + breakdown + ".")
+        : type
+          ? "There are no " + names + "s in this workspace."
+          : "You have 0 files in this workspace. Choose Import data to add your first file.";
+    return respond(
+      answer,
+      "workspace",
+      scope.slice(0, 30).map((f) => ({ f })),
+      { scope },
+    );
+  }
+  if (
+    /^(hi|hello|hey|help|what can you do|who are you)( tsar)?[\s.!?]*$/.test(q)
+  )
+    return respond(
+      "I’m Tsar. I can count and list your files, find related records, or discuss a question with the local model. Try “How many files do we have?”",
+      "help",
+    );
+  const invoice =
+    q.match(/\binv-\d+\b/i)?.[0]?.toUpperCase() ??
+    (prev?.invoice &&
+    (/^(why|how so|what about (it|that)|explain (it|that)|show (me )?(the )?(proof|evidence|rows))\b/.test(
+      q,
+    ) ||
+      finance.test(q))
+      ? prev.invoice
+      : undefined);
+  const calc =
+    invoice && reconcile(files, /\binv-\d+\b/i.test(q) ? q : invoice);
+  if (calc)
+    return respond(calc.summary + "\n" + calc.detail, "ledger", calc.records, {
+      invoice,
+    });
+  const contextual =
+    follow ||
+    /^(why|and |what about|tell me more|what else|explain further)/.test(q);
+  const evidence = named.length
+    ? named
+    : contextual && prev?.scope?.length
+      ? prev.scope
+      : files;
+  const terms = q
+    .replace(
+      /\b(please|can|you|give|tell|summari[sz]e|describe|explain|file|files|records|more|this|that|its|it|them|those|they|list|our|have|do|which|what|each|contains?|containing|mention|include|all|why)\b/g,
+      " ",
+    )
+    .trim()
+    .replace(/^[?.,! ]+|[?.,! ]+$/g, "");
+  const hits = terms ? search(evidence, terms) : [];
+  if (!hits.length && contextual && prev?.links.length)
+    for (const h of prev.links)
+      if (h.r) hits.push({ f: h.f, r: h.r, score: 1 });
+  if (
+    !hits.length &&
+    (named.length ||
+      /summari[sz]e|overview|brief|summary/.test(q) ||
+      (contextual && prev?.scope))
+  ) {
+    for (const f of evidence.slice(0, 6))
+      if (f.rows[0]) hits.push({ f, r: f.rows[0], score: 1 });
+  }
+  const links = hits.slice(0, 6);
+  if (finance.test(q) || invoice)
+    return respond(
+      "I can’t verify a payment from these records. I need one matching INR ledger with explicit invoice and reversal references.",
+      "ledger",
+      links,
+      { invoice },
+    );
+  if (
+    !links.length &&
+    (/\b(my|these|our|workspace|files?|documents?|records?|sources?)\b/.test(
+      q,
+    ) ||
+      /\b[a-z]+[-_]\d+\b/.test(q)) &&
+    !contextual
+  )
+    return respond(
+      "I couldn’t identify supporting records. Try the file name or an exact reference like PO-472.",
+      "help",
+    );
+  return respond("", "pending", links, {
+    scope: links.length ? [...new Set(links.map((l) => l.f))] : undefined,
+  });
+}
+export function contextFor(turn: Turn, history: Turn[]) {
+  const evidence = turn.links
+    .map(
+      ({ f, r }, i) =>
+        "[" +
+        (i + 1) +
+        "] " +
+        f.name.slice(0, 120) +
+        " " +
+        r?.at +
+        " " +
+        r?.text.slice(0, 730),
+    )
+    .join("\n");
+  const recent = history
+    .filter((t) => t.kind !== "error" && t.kind !== "pending")
+    .slice(-3)
+    .map((t) => ({
+      question: t.question.slice(0, 250),
+      answer: t.answer.slice(0, 380),
+    }));
+  return { evidence, recent };
+}

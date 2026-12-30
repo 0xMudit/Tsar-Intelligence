@@ -54,7 +54,7 @@ else {
       height: 910,
       minWidth: 780,
       minHeight: 580,
-      backgroundColor: "#111212",
+      backgroundColor: "#04060c",
       show: false,
       autoHideMenuBar: true,
       icon: path.resolve(root, "mark.svg"),

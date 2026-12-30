@@ -2,7 +2,13 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 module.exports = async (ctx) => {
   const exe = path.join(ctx.appOutDir, "Tsar.exe");
-  const version = require("../package.json").version.split("-")[0] + ".0";
+  const build = require("semver").parse(require("../package.json").version);
+  const version = [
+    build.major,
+    build.minor,
+    build.patch,
+    build.prerelease[1] ?? 0,
+  ].join(".");
   execFileSync(
     path.resolve("node_modules/electron-winstaller/vendor/rcedit.exe"),
     [

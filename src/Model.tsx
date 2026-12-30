@@ -67,7 +67,7 @@ export function Model({ children }: { children?: React.ReactNode }) {
       )}
       {children && (
         <p className="hint">
-          Explain uses up to six matches on this device. Small models can make
+          Chat uses up to six matches on this device. Small models can make
           mistakes. Check each cited record.
         </p>
       )}

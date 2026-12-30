@@ -1,28 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./vescrow.css";
 @custom-variant dark (&:is(.dark *));
 :root {
-  color-scheme: dark;
-  --background: #111212;
-  --foreground: #f3f4f4;
-  --card: #171818;
-  --card-foreground: var(--foreground);
-  --popover: #202121;
-  --popover-foreground: var(--foreground);
-  --primary: #42d79b;
-  --primary-foreground: #07281a;
-  --secondary: #292a2a;
-  --secondary-foreground: #f0f1f1;
-  --muted: #242525;
-  --muted-foreground: #a1a5a4;
-  --accent: #292b2b;
-  --accent-foreground: white;
-  --destructive: #ed666e;
-  --border: #303232;
-  --input: #383939;
-  --ring: #43d99d;
-  --radius: 0.5rem;
-  font-family: "Geist Variable", sans-serif;
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-normal);
   background: var(--background);
   color: var(--foreground);
   font-size: 14px;
@@ -49,14 +31,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --radius-sm: calc(var(--radius) - 3px);
-  --radius-md: calc(var(--radius) - 1px);
+  --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 }
 * {
   border-color: var(--border);
   scrollbar-width: thin;
-  scrollbar-color: #414443 transparent;
+  scrollbar-color: var(--line) transparent;
 }
 body {
   margin: 0;
@@ -71,7 +53,7 @@ button:disabled {
 }
 button:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--highlight);
   outline-offset: 2px;
 }
 [data-slot="button"],
@@ -88,7 +70,7 @@ input[data-slot] {
   height: 31px;
 }
 [data-slot="dialog-content"] {
-  background: #191a1a;
+  background: var(--card);
   max-height: 92vh;
   overflow: auto;
   overflow-wrap: anywhere;
@@ -121,7 +103,7 @@ summary {
   overflow: hidden;
 }
 aside {
-  background: #151616;
+  background: var(--sidebar);
   width: 218px;
   flex: none;
   border-right: 1px solid var(--border);
@@ -141,14 +123,14 @@ aside {
   font-weight: 610;
 }
 .brand img {
-  width: 26px;
+  width: 35px;
 }
 .brand [data-slot] {
   letter-spacing: 0.15px;
   text-transform: uppercase;
   font-size: 10px;
-  color: #a8aeac;
-  border-color: #3a3d3c;
+  color: var(--muted-foreground);
+  border-color: var(--border);
   border-radius: 5px;
   padding: 1px 5px;
   line-height: 1.45;
@@ -159,20 +141,20 @@ button.workspace {
   padding: 7px 10px;
   gap: 9px;
   height: 42px;
-  background: #1e1f1f;
-  border-color: #383939;
+  background: var(--card);
+  border-color: var(--border);
   justify-content: flex-start;
   flex: none;
   box-shadow: 0 1px 3px #0002;
   font-size: 12.5px;
 }
 .wsmark {
-  color: var(--primary);
+  color: var(--highlight);
   display: grid;
   place-items: center;
 }
 .workspace > svg {
-  color: #a1a5a4;
+  color: var(--muted-foreground);
 }
 nav {
   padding: 0 12px;
@@ -182,7 +164,7 @@ nav {
 nav button[data-slot] {
   justify-content: flex-start;
   gap: 11px;
-  color: #bcbfbe;
+  color: var(--ink-soft);
   height: 36px;
   padding: 0 12px;
   font-weight: 440;
@@ -193,18 +175,18 @@ nav button[data-slot] svg {
   height: 17px;
 }
 nav button[aria-current] {
-  color: #fafafa;
-  background: #282a2a;
+  color: var(--foreground);
+  background: var(--accent);
   box-shadow: inset 0 0 0 1px #ffffff06;
 }
 nav button[aria-current] svg {
-  color: var(--primary);
+  color: var(--highlight);
 }
 .eyebrow {
   font-size: 10.5px;
   font-weight: 540;
   letter-spacing: 1px;
-  color: #939897;
+  color: var(--muted-foreground);
   text-transform: uppercase;
 }
 nav .eyebrow {
@@ -224,10 +206,10 @@ nav .eyebrow {
   padding: 18px 20px;
   border-top: 1px solid var(--border);
   font-size: 12px;
-  color: #aaaead;
+  color: var(--muted-foreground);
 }
 .status span:last-child {
-  color: #959b9a;
+  color: var(--muted-foreground);
   font-size: 11px;
 }
 .dot,
@@ -239,7 +221,7 @@ nav .eyebrow {
   border-radius: 50%;
 }
 .status .dot {
-  box-shadow: 0 0 0 3px #42d79b12;
+  box-shadow: 0 0 0 3px #7386ff26;
 }
 .stage {
   min-width: 0;
@@ -256,7 +238,7 @@ header {
   padding: 0 26px;
   border-bottom: 1px solid var(--border);
   font-size: 13px;
-  color: #a3a8a7;
+  color: var(--muted-foreground);
 }
 header b {
   font-weight: 480;
@@ -273,18 +255,18 @@ header .search {
   width: 230px;
   font-weight: 400;
   font-size: 12.5px;
-  color: #9ea3a2;
+  color: var(--muted-foreground);
   height: 32px;
   padding: 0 8px 0 11px;
-  border-color: #333535;
-  background: #1a1b1b;
+  border-color: var(--border);
+  background: var(--card);
 }
 kbd {
   margin-left: auto;
   font-family: inherit;
   font-size: 11px;
-  background: #242525;
-  border: 1px solid #373939;
+  background: var(--muted);
+  border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0 5px;
 }
@@ -304,7 +286,6 @@ main {
 .panelhead,
 .preview,
 .result,
-.askbar,
 .guide h2 {
   display: flex;
   align-items: center;
@@ -336,20 +317,20 @@ button.import {
   height: 34px;
   gap: 6px;
   padding: 0 13px;
-  border: 1px solid #55dfa9;
-  background: #45d69d;
-  color: #042b1b;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
   box-shadow:
     0 1px 2px #0002,
     inset 0 1px #ffffff25;
 }
 button.import:hover {
-  background: #5be6ae;
+  background: color-mix(in oklab, var(--primary) 85%, var(--chart-1));
 }
 .panel {
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius);
   overflow: hidden;
 }
 .panelhead {
@@ -358,27 +339,31 @@ button.import:hover {
   border-bottom: 1px solid var(--border);
 }
 .panelhead button {
-  color: #b4b9b8;
+  color: var(--ink-soft);
   font-weight: 440;
   font-size: 12.5px;
 }
 .counter,
 .type {
-  color: #b6bab9;
+  color: var(--ink-soft);
   font-size: 11px;
-  border: 1px solid #343737;
+  border: 1px solid var(--border);
   border-radius: 5px;
-  background: #222424;
+  background: var(--muted);
   padding: 2px 6px;
 }
 .canvas {
   height: clamp(264px, 33vh, 430px);
   position: relative;
   background:
-    radial-gradient(ellipse at center, #15392b33, transparent 66%),
-    radial-gradient(circle, #ffffff17 0.9px, transparent 1.15px) 50% 50% / 17px
-      17px,
-    #131515;
+    radial-gradient(
+      ellipse at center,
+      color-mix(in oklab, var(--chart-1) 10%, transparent),
+      transparent 66%
+    ),
+    radial-gradient(circle, var(--line) 0.9px, transparent 1.15px) 50% 50% /
+      17px 17px,
+    var(--card);
   cursor: grab;
   overflow: hidden;
   user-select: none;
@@ -413,10 +398,10 @@ button.import:hover {
   border-radius: 50%;
   width: 41px;
   height: 41px;
-  background: color-mix(in srgb, var(--tint) 13%, #111716);
+  background: color-mix(in srgb, var(--tint) 13%, var(--card));
   border: 1.2px solid color-mix(in srgb, var(--tint) 75%, transparent);
   box-shadow:
-    0 0 0 5px #141616cc,
+    0 0 0 5px var(--card),
     0 0 24px color-mix(in srgb, var(--tint) 9%, transparent);
   transition: transform 0.16s ease;
 }
@@ -429,9 +414,9 @@ button.import:hover {
   left: 50%;
   top: calc(100% + 6px);
   transform: translateX(-50%);
-  color: #d4d8d7;
+  color: var(--ink-soft);
   padding: 1px 6px;
-  background: #141616eb;
+  background: var(--card);
   font-size: 12px;
   border-radius: 4px;
   white-space: nowrap;
@@ -449,16 +434,17 @@ button.import:hover {
 .node.root i {
   width: 53px;
   height: 53px;
-  background: #103e30;
-  border-color: #54e8aa;
+  background: var(--primary);
+  border-color: var(--highlight);
   box-shadow:
-    0 0 0 7px #39efaa15,
-    0 0 0 8px #39efaa30,
-    0 0 0 16px #39efaa08,
-    0 0 0 17px #39efaa14,
-    0 0 44px #1be09422;
+    0 0 0 7px #668bff15,
+    0 0 0 8px #668bff30,
+    0 0 0 16px #668bff08,
+    0 0 0 17px #668bff14,
+    0 0 44px #5a74ff22;
 }
 .node.root svg {
+  color: var(--primary-foreground);
   width: 26px;
   height: 26px;
 }
@@ -480,10 +466,10 @@ button.import:hover {
 }
 .controls {
   left: 15px;
-  background: #1d1f1f;
-  border: 1px solid #363838;
+  background: var(--card);
+  border: 1px solid var(--border);
   border-radius: 7px;
-  color: #bec3c1;
+  color: var(--ink-soft);
 }
 .controls button[data-slot] {
   height: 28px;
@@ -493,31 +479,31 @@ button.import:hover {
   right: 17px;
   font-size: 11.5px;
   gap: 6px;
-  color: #a6abaa;
+  color: var(--muted-foreground);
   bottom: 18px;
 }
 .legend span {
   margin-left: 8px;
 }
 .legend span:nth-of-type(2) {
-  background: #8eabff;
+  background: var(--highlight);
 }
 .legend span:nth-of-type(3) {
-  background: #b39afa;
+  background: var(--gold);
 }
 .sources th,
 .sources td {
   padding: 0 12px;
   font-size: 13px;
-  color: #bdc1bf;
+  color: var(--ink-soft);
   height: 50px;
   font-variant-numeric: tabular-nums;
 }
 .sources th {
   height: 35px;
-  background: #1d1e1e;
+  background: var(--muted);
   font-size: 12px;
-  color: #a4a8a7;
+  color: var(--muted-foreground);
   font-weight: 460;
 }
 .sources th button {
@@ -540,7 +526,7 @@ button.filename {
   padding: 0;
   gap: 11px;
   font-weight: 460;
-  color: #eaecec;
+  color: var(--foreground);
   max-width: 24vw;
   background: none;
 }
@@ -557,12 +543,12 @@ button.filename {
   background: none;
   padding: 1px 5px;
   font-weight: 470;
-  color: #b7bab9;
+  color: var(--ink-soft);
 }
 .ok,
 .limited {
   background: #36d89810;
-  color: #62d9a6;
+  color: var(--success);
   border-color: #3dc78e26;
   font-size: 11.5px;
   gap: 6px;
@@ -578,7 +564,7 @@ button.filename {
 }
 .limited,
 .warn {
-  color: #eac27d;
+  color: var(--gold);
 }
 .warn {
   font-size: 13px;
@@ -598,11 +584,11 @@ button.dropzone {
   height: 125px;
   white-space: normal;
   flex-direction: column;
-  border: 1px dashed #515655;
+  border: 1px dashed var(--line);
   background: #ffffff02;
 }
 .dropzone svg {
-  color: var(--primary);
+  color: var(--highlight);
   width: 22px !important;
   height: 22px !important;
 }
@@ -620,7 +606,7 @@ button.dropzone {
 }
 .guide svg {
   width: 17px;
-  color: var(--primary);
+  color: var(--highlight);
 }
 .record {
   padding: 14px;
@@ -628,7 +614,7 @@ button.dropzone {
 }
 .record b {
   font-size: 12px;
-  color: var(--primary);
+  color: var(--highlight);
   font-weight: 500;
 }
 .record pre {
@@ -640,8 +626,8 @@ button.dropzone {
 }
 .record.selected,
 .finding {
-  background: #36d8980d;
-  border: 1px solid #36d89836;
+  background: var(--secondary);
+  border: 1px solid var(--border);
   border-radius: 7px;
 }
 .finding {
@@ -649,7 +635,7 @@ button.dropzone {
   margin-bottom: 10px;
 }
 .finding h2 {
-  color: #60dda8;
+  color: var(--highlight);
   margin-bottom: 6px;
   font-size: 16px;
 }
@@ -669,37 +655,13 @@ button.result {
 .result p {
   font-weight: 400;
 }
-.askbar,
-.model {
-  border: 1px solid var(--input);
-  background: #1b1d1d;
-  border-radius: 9px;
-  padding: 10px 12px;
-}
-.askbar:focus-within {
-  border-color: var(--primary);
-}
-.askbar input[data-slot] {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  border: 0;
-  outline: none;
-  font-size: 14px;
-}
-.model {
-  flex: 1;
-  min-width: 0;
-  font-size: 13px;
-  padding: 6px;
-}
 .toast {
   position: fixed;
   bottom: 24px;
   right: 26px;
-  border: 1px solid #3f4241;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #242626;
+  background: var(--popover);
   padding: 13px 18px;
   box-shadow: 0 8px 28px #0004;
   z-index: 100;
@@ -716,7 +678,7 @@ button.result {
   min-height: 320px;
 }
 .empty > svg {
-  color: var(--primary);
+  color: var(--highlight);
   height: 32px;
   width: 32px;
 }

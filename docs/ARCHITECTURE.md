@@ -9,7 +9,7 @@ The desktop beta uses Electron, Vite, React, TypeScript, shadcn/ui and Tailwind.
 3. Search ranks in-memory records by phrase and token matches. File details expose the source hash. References use logical CSV rows with the header counted as row one, PDF pages, text lines and document paragraphs. The viewer shows extracted evidence. It does not store the original file.
 4. The graph connects files through recurring structured references such as PO-472. It bounds the visible neighborhood and identifies shared text. This is a heuristic with no automatic entity merges.
 5. For the documented ledger schema, explicit references and reversals drive the deterministic calculation. Incomplete evidence can require manual review. Broader accounting formats need separate tests.
-6. Optional Qwen explanations receive up to six retrieved matches. A pinned CPU runtime loads verified weights into a short-lived process restricted to loopback. There are no model tools or remote inference fallback.
+6. Ask Tsar routes common workspace counts, file lists and payment questions to deterministic code. General prompts and explanations go to Qwen with up to six retrieved matches and three recent exchanges. The UI retains at most 40 turns in memory and resets when the source set or workspace changes. A pinned CPU runtime loads verified weights into a short-lived process restricted to loopback. There are no model tools or remote inference fallback.
 
 ## Boundaries and limitations
 
@@ -23,6 +23,7 @@ The personal workspace is single-user. SQLite is local and unencrypted. The exam
 | `desktop/store.cjs` | SQLite snapshots and preferences |
 | `src/lib/data.ts`, `search.ts`, `reconcile.mjs` | Import, retrieval and ledger rules |
 | `src/main.tsx`, `Graph.tsx`, `Investigate.tsx`, `Import.tsx` | Workspace, visual exploration, inspection and preview |
+| `src/Chat.tsx`, `src/lib/chat.ts` | Conversation, prompt routing and context selection |
 | `desktop/model.cjs`, `engine.cjs`, `src/Model.tsx` | Download, integrity checks, inference and model controls |
 | `desktop/updates.cjs`, `scripts/manifest.cjs` | Signed GitHub Releases update channel |
 

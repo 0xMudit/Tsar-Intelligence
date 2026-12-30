@@ -10,6 +10,8 @@ import {
   Plus,
   HardDrive,
   PanelLeft,
+  Sun,
+  Moon,
   Database,
   LayoutDashboard,
   Network,
@@ -27,7 +29,8 @@ import {
   ChevronRight,
   ShieldCheck,
 } from "lucide-react";
-import "@fontsource-variable/geist";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/jetbrains-mono";
 import "./app.css";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,7 +64,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Graph, FileIcon, Tool } from "./Graph";
 import { demo, sizeLabel, ext, type Settings, type Source } from "./lib/data";
 import { references } from "./lib/search";
-import { Ask, Viewer, Results } from "./Investigate";
+import { Ask } from "./Chat";
+import { Viewer, Results } from "./Investigate";
 import Import from "./Import";
 const nav = [
   ["Overview", LayoutDashboard],
@@ -71,8 +75,15 @@ const nav = [
 ] as const;
 const spaces = { demo: "Example workspace", personal: "My workspace" };
 const api = window.tsar;
+document.documentElement.classList.toggle(
+  "dark",
+  localStorage.getItem("appearance") !== "light",
+);
 type Modal = "import" | "help" | "settings" | "search" | "view" | "remove" | "";
 function App() {
+  const [dark, setDark] = useState(
+    document.documentElement.classList.contains("dark"),
+  );
   const [data, load] = useState<Settings>(),
     [samples, seed] = useState<Source[]>([]),
     [page, go] = useState(0),
@@ -243,12 +254,14 @@ function App() {
           <Button variant="ghost" onClick={() => show("settings")}>
             <Settings2 />
             Settings
-            {update.ready && <Download className="ml-auto text-primary" />}
+            {update.ready && (
+              <Download className="ml-auto text-[var(--highlight)]" />
+            )}
           </Button>
         </nav>
         <div className="status">
           <span className="dot" />
-          Local storage<span className="ml-auto">v{version.split("-")[0]}</span>
+          Local storage<span className="ml-auto">v{version}</span>
         </div>
       </aside>
       <section className="stage">
@@ -271,6 +284,16 @@ function App() {
             <Search />
             Search records<kbd>Ctrl K</kbd>
           </Button>
+          <Tool
+            title={dark ? "Use light theme" : "Use dark theme"}
+            onClick={() => {
+              document.documentElement.classList.toggle("dark", !dark);
+              localStorage.setItem("appearance", dark ? "light" : "dark");
+              setDark(!dark);
+            }}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </Tool>
         </header>
         <main>
           <div className="inner">
@@ -290,7 +313,7 @@ function App() {
                         " shared IDs",
                       "Inspect imported snapshots and their extracted records.",
                       "Explore shared identifiers across sources. Select a node to inspect it.",
-                      "Find evidence across your local files.",
+                      "Ask questions, follow up and check answers against your files.",
                     ][page]
                   }
                 </p>
@@ -300,7 +323,14 @@ function App() {
                 Import data
               </Button>
             </div>
-            {!files.length ? (
+            <Ask
+              key={space + files.map((f) => f.hash).join(",")}
+              visible={page === 3}
+              sample={sample}
+              files={files}
+              open={open}
+            />
+            {!files.length && page !== 3 ? (
               <div className="empty panel">
                 <HardDrive />
                 <h2>
@@ -502,14 +532,6 @@ function App() {
                     )}
                   </section>
                 )}
-                {page === 3 && (
-                  <Ask
-                    key={space + files.length}
-                    sample={sample}
-                    files={files}
-                    open={open}
-                  />
-                )}
               </>
             )}
           </div>
@@ -608,7 +630,7 @@ function App() {
                 Explore links
               </h2>
               <p>
-                Green shows the main reference. Select a purple reference to
+                The center shows the main reference. Select a related ID to
                 refocus, a file to inspect it, or drag the background to pan.
               </p>
             </div>
