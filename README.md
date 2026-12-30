@@ -1,0 +1,125 @@
+# Tsar Intelligence
+
+**Follow a question across your files. Check every finding against the original.**
+
+Tsar is a proposed local-first desktop application for individuals and small businesses. Choose a folder, ask a question and follow the connections between documents, transactions, people and events. The goal is to let you see exactly how Tsar reached an answer and correct it when the evidence changes.
+
+> **Project status · Design stage.** This repository describes the proposed product and its first acceptance test. There is no executable, installer or model download yet. The open-source license is pending.
+
+[Example investigation](#example-investigation) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Research](#research)
+
+## Example investigation
+
+**Did we pay invoice INV-104 twice?** A bookkeeper imports one invoice and a bank export. These records are fictional.
+
+| Source | Date | Evidence |
+| --- | --- | --- |
+| invoice-104.pdf, page 1 | 3 May | Juniper Paper issued INV-104 for ₹12,400. |
+| bank.csv, row 18 | 5 May | Debit of ₹12,400, reference A71, memo INV-104. |
+| bank.csv, row 23 | 7 May | Debit of ₹12,400, reference B29, memo INV-104. |
+| bank.csv, row 24 | 8 May | Credit of ₹12,400, reversal of B29. |
+
+**Expected finding** — Two debits reference INV-104. The bank reversed B29 on 8 May. The net debit is ₹24,800 − ₹12,400 = **₹12,400**, equal to the invoice amount. These rows show one net payment. They do not establish that the vendor received it.
+
+Remove row 24 and the answer should change to **possible duplicate payment**. Restore it and the review flag should clear. Import the same CSV twice and the total should stay the same.
+
+This is the first test for Tsar. One small change in the evidence should change the conclusion, and a user should be able to see why.
+
+## One workspace, two audiences
+
+| Who | Question | What Tsar should show |
+| --- | --- | --- |
+| Individual | Which subscriptions went up this quarter? | A before-and-after comparison with links to both charges and any change in billing frequency. |
+| Researcher | Where do these reports disagree? | Side-by-side passages with dates, units and definitions highlighted. |
+| Small business | Which invoices might have been paid twice? | A review queue with payments, reversals and unresolved matches. |
+| Operations team | Which customer orders depend on a delayed shipment? | A path from the shipment through purchase orders and parts to affected orders. |
+
+The first desktop release targets one user per workspace. Shared workspaces would require separate access controls and a review of how permissions apply to derived information.
+
+## How an investigation should feel
+
+1. **Import** selected files. Preview the fields, flag parsing errors and keep the originals unchanged.
+2. **Ask** a question or open a saved investigation. Start with a short answer and a list of unresolved questions.
+3. **Inspect** the timeline, table or relationship graph. Selecting a finding should open the original page or row beside it.
+4. **Correct** a proposed match. Keep a history of what changed and rerun affected calculations.
+5. **Export** a brief with its sources, assumptions and unresolved conflicts. Preview exactly what leaves the workspace.
+
+## Architecture
+
+The proposed design separates evidence, calculations and model suggestions. A local language model can propose that two names refer to the same supplier. A reviewer can accept or reject the link. Code computes the totals.
+
+```mermaid
+flowchart TD
+    A["Selected PDFs and CSVs"] --> B["Parse and retain source locations"]
+    B --> C["Local evidence store"]
+    C --> D["Text search and SQL"]
+    C --> E["Entity and event graph"]
+    D --> F["Evidence for the question"]
+    E --> F
+    F --> G["Local model drafts an explanation"]
+    F --> H["Rules check amounts and dates"]
+    G --> I["Review findings beside sources"]
+    H --> I
+    I --> J["Record corrections and refresh affected links"]
+    J --> C
+```
+
+### Proposed desktop stack
+
+| Layer | First choice | Design constraint |
+| --- | --- | --- |
+| Desktop | Tauri 2, Rust, React and TypeScript | Ship a signed Windows installer first. Keep file access in the native layer. |
+| Storage | SQLite with FTS5 and indexed relationship tables | Keep one database per workspace. Preserve source versions, page numbers and row identifiers. |
+| Inference | llama.cpp with a compatible quantized model | Support CPU inference. Offer an optional model download with size, license and hardware requirements shown first. |
+| Retrieval | BM25 and exact ID lookup, then optional embeddings | Start with a measurable baseline. Add semantic retrieval only if it improves recall on representative questions. |
+| Analytics | Typed SQL queries and Rust functions | Use integer minor units for money, separate currencies and retain the original date text for ambiguous dates. |
+
+The installer should include the runtime and a small fictional demo. Search and arithmetic should work without a model. Users should be able to import compatible weights offline. No account, cloud database or hosted model should be required for local analysis.
+
+### Data structures and algorithms
+
+- **Source tracking.** Store each claim with its source version, page or row, extraction method and review status. Use a content fingerprint to detect repeat imports. Keep distinct transactions even when their values match.
+- **Entity resolution.** Group plausible matches by normalized identifiers before comparing names. Show why records matched, preserve competing candidates and support undo. A similar name alone should never silently merge two suppliers.
+- **Relationship queries.** Store typed edges with forward and reverse indexes. Use bounded breadth-first search for questions such as which orders depend on a supplier. Show the actual path and flag truncated results.
+- **Change detection.** Compare recurring charges within a currency and billing cycle. Use a rolling median and median absolute deviation only when enough observations exist. Flag unusual values for review.
+- **Local ML.** Evaluate an optional match-ranking model on reviewed examples, with separate training and evaluation records. Let users opt in to learning from corrections. Measure false merges and missed matches against simple rules.
+- **Large collections.** Test graph community summaries for broad questions across many documents. Compare their accuracy, indexing time and memory cost with direct retrieval before making them a default.
+
+## Privacy and reliability goals
+
+- Index only explicitly selected sources. Treat document text as untrusted data and prevent it from issuing commands or triggering network calls.
+- Keep imports, prompts, indexes and corrections on the device by default. Make model downloads explicit and test the entire analysis workflow offline.
+- Distinguish facts from inferences. When records disagree, show both. When evidence is missing, say what would resolve the question.
+- Remove derived text, vectors and unsupported links when a source is removed. Invalidate affected summaries and identify any remaining evidence.
+- Keep the first version read-only toward source systems. Require review before exporting anything.
+
+## Roadmap
+
+| Milestone | Completion test |
+| --- | --- |
+| 01 · Evidence viewer | Import a text PDF and CSV, search an invoice ID and open the correct page and row offline. |
+| 02 · Reconciliation | Pass the example above, including the missing reversal and repeat import cases. Test unrelated invoices with identical amounts. |
+| 03 · Local assistant | Generate a cited explanation, reject unsupported claims and preserve the numerical result with inference switched off. |
+| 04 · Investigation tools | Switch between graph and timeline, undo an incorrect link and show which findings changed. |
+| 05 · Desktop preview | Install on a clean Windows machine without a developer toolchain. Publish measured RAM, disk use and indexing time alongside the signed installer. |
+
+## Research
+
+These public materials inform the design. Tsar is an independent project with no affiliation with Palantir. The proposed implementation reflects our own design choices.
+
+| Reading | Design question for Tsar |
+| --- | --- |
+| [A Brief Analysis of Palantir Gotham, BigDIA 2024](https://ieeexplore.ieee.org/document/10808897) | How can a graph, timeline and table share the same underlying objects? |
+| [Björn Karlsson, A world of Palantir](https://doi.org/10.1080/1369118X.2024.2410255) | How can users challenge categories and relationships that shape what they see? |
+| [Palantir engineering, Connecting AI to Decisions](https://blog.palantir.com/connecting-ai-to-decisions-with-the-palantir-ontology-c73f7b0a1a72) | What decision does each view help the user make? |
+| [Wes Field, How Palantir Foundry’s Ontology Deploys Data Science to the Front Line](https://blog.palantir.com/how-palantir-foundrys-ontology-deploys-data-science-to-the-front-line-7a9679bdfd01) | How should corrections and outcomes inform evaluation? |
+| [Papadakis et al., A Survey of Blocking and Filtering Techniques for Entity Resolution](https://arxiv.org/abs/1905.06167) | How can candidate selection reduce work without missing real matches? |
+| [Edge et al., From Local to Global](https://arxiv.org/abs/2404.16130) | When do graph summaries improve answers across a collection? |
+
+Implementation references · [Tauri Windows packaging](https://v2.tauri.app/distribute/windows-installer/) · [SQLite FTS5](https://www.sqlite.org/fts5.html) · [llama.cpp](https://github.com/ggml-org/llama.cpp)
+
+## Feedback and licensing
+
+Useful issues describe a question, a **fictional** set of records, the expected answer and one change that should reverse it. Please keep private files, customer details, credentials and real financial records out of public issues.
+
+Tsar is intended to become open source. The license has yet to be selected. No open-source license is granted at this stage.
