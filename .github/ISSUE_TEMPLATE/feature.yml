@@ -1,0 +1,22 @@
+name: Feature request
+description: Propose an investigation or improvement
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: Who needs this and what decision would it help them make?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Fictional evidence and expected behavior
+      description: Include a change that should reverse the finding. Omit private information.
+    validations:
+      required: true
+  - type: textarea
+    id: usability
+    attributes:
+      label: How would someone discover this and repeat it quickly?

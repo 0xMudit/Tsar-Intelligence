@@ -1,0 +1,28 @@
+name: Bug report
+description: Reproduce a failure using fictional records
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please use fictional data only. Use SECURITY.md for sensitive reports.
+  - type: input
+    id: build
+    attributes:
+      label: Tsar version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What were you trying to do?
+      description: Include the steps, input format and a minimal fictional example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed result
+      description: Include what you tried next and whether you could recover.
+    validations:
+      required: true

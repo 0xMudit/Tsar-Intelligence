@@ -1,0 +1,24 @@
+Date,Reference,Memo,Debit,Credit,Currency
+2026-05-02,TX102,Office expenses,500,,INR
+2026-05-02,TX103,Office expenses,750,,INR
+2026-05-02,TX104,Office expenses,1000,,INR
+2026-05-02,TX105,Office expenses,1250,,INR
+2026-05-02,TX106,Office expenses,1500,,INR
+2026-05-02,TX107,Office expenses,1750,,INR
+2026-05-02,TX108,Office expenses,2000,,INR
+2026-05-02,TX109,Office expenses,2250,,INR
+2026-05-02,TX110,Office expenses,2500,,INR
+2026-05-02,TX111,Office expenses,2750,,INR
+2026-05-02,TX112,Office expenses,3000,,INR
+2026-05-02,TX113,Office expenses,3250,,INR
+2026-05-02,TX114,Office expenses,3500,,INR
+2026-05-02,TX115,Office expenses,3750,,INR
+2026-05-02,TX116,Office expenses,4000,,INR
+2026-05-02,TX117,Office expenses,4250,,INR
+2026-05-05,A71,INV-104,12400,,INR
+2026-05-06,TX119,Office expenses,4750,,INR
+2026-05-06,TX120,Office expenses,5000,,INR
+2026-05-06,TX121,Office expenses,5250,,INR
+2026-05-06,TX122,Office expenses,5500,,INR
+2026-05-07,B29,INV-104,12400,,INR
+2026-05-08,R30,Reversal of B29,,12400,INR

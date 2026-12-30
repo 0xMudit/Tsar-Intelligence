@@ -2,9 +2,40 @@
 
 **Follow a question across your files. Check every finding against the original.**
 
-Tsar is a proposed local-first desktop application for individuals and small businesses. Choose a folder, ask a question and follow the connections between documents, transactions, people and events. The goal is to let you see exactly how Tsar reached an answer and correct it when the evidence changes.
+Tsar is a local-first Windows application for individuals and small businesses. Import files, explore shared references and open the extracted records behind a finding.
 
-> **Project status · Design stage.** This repository describes the proposed product and its first acceptance test. There is no executable, installer or model download yet. The open-source license is pending.
+> **0.1.0-beta.1 · Windows x64 · MIT**
+> Local candidate. No public installer has been published yet. Check [Releases](https://github.com/0xMudit/Tsar-Intelligence/releases) for published builds. Start with fictional records. The local database is unencrypted.
+
+## Try the beta
+
+Open **Example workspace → Ask Tsar → Did we pay INV-104 twice?** Inspect row 24 to see the reversal. Use **Ctrl K** to find a record or **Ctrl O** to import files into **My workspace**. Select a node in the graph to check its evidence.
+
+For a local explanation, choose **Settings → Download Qwen**. Tsar downloads the [Qwen2.5 0.5B Instruct Q2_K model](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) directly from Hugging Face, verifies the 415 MB file and uses a bundled llama.cpp CPU runtime. Ask “Who supplies PO-472?” and select **Explain**. Treat small-model answers as drafts. The example payment calculation runs independently of inference.
+
+| Input | Beta behavior |
+| --- | --- |
+| Text PDFs | Extracted pages, up to 200 pages. Scanned images need external OCR. |
+| CSV, TSV, JSON and UTF-8 text | Logical rows, JSON items or lines. The first delimited row supplies headers. |
+| DOCX and XLSX | Paragraphs and raw cell values. No macro execution or formula evaluation. |
+| Other files | Readable UTF-8 text when possible. Otherwise filename, size and fingerprint only. |
+
+Choose up to 40 files per batch and 25 MB per file. Large extractions can fall back to metadata. The beta stores up to 10,000 records per file and 48 MiB of serialized workspace snapshots. Repeated content is skipped. Changed versions remain separate until manually removed. Use the original file to confirm extracted text and layout.
+
+## Run from source
+
+Use Windows x64 with Node.js 24 and npm.
+
+```powershell
+npm ci
+node node_modules/electron/install.js
+npm run runtime
+npm start
+```
+
+Packaged builds check for signed GitHub updates at startup and every six hours, including beta releases. Disable automatic checks in Settings for offline use. Model downloads are separate. See [release instructions](docs/RELEASING.md) for publishing a version.
+
+[Implementation](docs/ARCHITECTURE.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md) · [Help](SUPPORT.md) · [Changelog](CHANGELOG.md)
 
 [Example investigation](#example-investigation) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Research](#research)
 
@@ -26,6 +57,8 @@ Remove row 24 and the answer should change to **possible duplicate payment**. Re
 This is the first test for Tsar. One small change in the evidence should change the conclusion, and a user should be able to see why.
 
 ## One workspace, two audiences
+
+The following experience goals describe the broader roadmap. The beta supports the invoice example using a specific ledger schema. General reconciliation, corrections, timelines and export remain planned.
 
 | Who | Question | What Tsar should show |
 | --- | --- | --- |
@@ -64,7 +97,9 @@ flowchart TD
     J --> C
 ```
 
-### Proposed desktop stack
+### Original desktop proposal
+
+The beta uses Electron, React, shadcn/ui and SQLite with an isolated preload bridge. The table preserves the original design options for comparison. See [the implementation notes](docs/ARCHITECTURE.md) for the current stack.
 
 | Layer | First choice | Design constraint |
 | --- | --- | --- |
@@ -122,4 +157,4 @@ Implementation references · [Tauri Windows packaging](https://v2.tauri.app/dist
 
 Useful issues describe a question, a **fictional** set of records, the expected answer and one change that should reverse it. Please keep private files, customer details, credentials and real financial records out of public issues.
 
-Tsar is intended to become open source. The license has yet to be selected. No open-source license is granted at this stage.
+Tsar is licensed under [MIT](LICENSE). Third-party software and model weights retain [their own terms](NOTICE.md).

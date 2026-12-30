@@ -1,0 +1,85 @@
+{
+  "name": "tsar-intelligence",
+  "productName": "Tsar",
+  "version": "0.1.0-beta.1",
+  "description": "A private desktop evidence workspace",
+  "main": "desktop/main.cjs",
+  "author": "Tsar Intelligence contributors",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "runtime": "node scripts/runtime.cjs",
+    "start": "npm run build && electron .",
+    "test": "node --test tests/*.test.cjs",
+    "smoke": "node scripts/smoke.cjs",
+    "dist": "npm run build && electron-builder --win nsis --x64 --publish never && node scripts/manifest.cjs",
+    "release": "node scripts/publish.cjs"
+  },
+  "build": {
+    "appId": "io.github.0xmudit.tsar",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "desktop/**/*",
+      "package.json",
+      "notices/**/*",
+      "LICENSE"
+    ],
+    "extraResources": [
+      {
+        "from": "runtime",
+        "to": "runtime"
+      }
+    ],
+    "afterPack": "./scripts/icon.cjs",
+    "win": {
+      "icon": "assets/tsar.ico",
+      "target": "nsis",
+      "artifactName": "Tsar-Setup-${version}.${ext}",
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false
+    }
+  },
+  "dependencies": {
+    "semver": "^7.7.2"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "^26.18.0",
+    "vite": "^7.3.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "typescript": "^5.9.0",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/node": "^24",
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwindcss": "^4.1.0",
+    "@tailwindcss/vite": "^4.1.0",
+    "tw-animate-css": "^1.4.0",
+    "radix-ui": "^1.4.0",
+    "lucide-react": "^0.577.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "tailwind-merge": "^3.0.0",
+    "@fontsource-variable/geist": "^5.2.0",
+    "papaparse": "^5.5.3",
+    "@types/papaparse": "^5",
+    "fflate": "^0.8.2",
+    "pdfjs-dist": "^5.4.624",
+    "pdf-lib": "^1.17.1",
+    "playwright-core": "^1.58.0",
+    "prettier": "^3.7.0",
+    "png-to-ico": "^3.0.1",
+    "@resvg/resvg-js": "^2.6.2"
+  }
+}

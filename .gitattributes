@@ -1,0 +1,5 @@
+* text=auto
+*.pdf binary
+*.ico binary
+*.csv text eol=lf
+*.pem text eol=lf
